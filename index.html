@@ -1,0 +1,3712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fichário Universal — Base Personalizável para RPG</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & TEMAS DINÂMICOS
+       ========================================================================= */
+    :root {
+      --bg-950: #08090e;
+      --bg-900: #0f1118;
+      --bg-850: #151823;
+      --bg-800: #1c202f;
+      --bg-700: #2a3044;
+
+      --gold-300: #f6e09e;
+      --gold-400: #e7c565;
+      --gold-500: #d4af37;
+
+      --purple-300: #d8b4fe;
+      --purple-500: #9333ea;
+
+      --emerald-300: #6ee7b7;
+      --emerald-500: #10b981;
+      --rose-300: #fda4af;
+      --rose-500: #f43f5e;
+      --sky-300: #7dd3fc;
+      --sky-500: #0ea5e9;
+      --amber-300: #fcd34d;
+      --amber-500: #f59e0b;
+
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+
+      /* Tema Padrão: Arcano Dourado */
+      --accent-light: var(--gold-300);
+      --accent-main: var(--gold-400);
+      --accent-strong: var(--gold-500);
+      --accent-glow: rgba(212, 175, 55, 0.25);
+      --accent-border: rgba(212, 175, 55, 0.35);
+      --accent-contrast: #08090e;
+
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    body[data-theme="cyberpunk"] {
+      --bg-950: #070710;
+      --bg-900: #0d0e1c;
+      --bg-850: #13152a;
+      --bg-800: #1b1e3b;
+      --bg-700: #2b305c;
+      --accent-light: #a5f3fc;
+      --accent-main: #22d3ee;
+      --accent-strong: #06b6d4;
+      --accent-glow: rgba(34, 211, 238, 0.28);
+      --accent-border: rgba(34, 211, 238, 0.4);
+      --accent-contrast: #070710;
+    }
+
+    body[data-theme="crimson"] {
+      --bg-950: #0c0709;
+      --bg-900: #140b0e;
+      --bg-850: #1d1015;
+      --bg-800: #29161e;
+      --bg-700: #3f222e;
+      --accent-light: #fecdd3;
+      --accent-main: #fb7185;
+      --accent-strong: #e11d48;
+      --accent-glow: rgba(225, 29, 72, 0.28);
+      --accent-border: rgba(251, 113, 133, 0.38);
+      --accent-contrast: #ffffff;
+    }
+
+    body[data-theme="emerald"] {
+      --bg-950: #060c0a;
+      --bg-900: #0b1512;
+      --bg-850: #11201b;
+      --bg-800: #182d26;
+      --bg-700: #244339;
+      --accent-light: #a7f3d0;
+      --accent-main: #34d399;
+      --accent-strong: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.26);
+      --accent-border: rgba(52, 211, 153, 0.38);
+      --accent-contrast: #060c0a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    body {
+      background-color: var(--bg-950);
+      background-image:
+        radial-gradient(circle at 15% 0%, var(--accent-glow) 0%, transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(147, 51, 234, 0.12) 0%, transparent 45%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .serif-title {
+      font-family: var(--font-serif);
+      letter-spacing: 0.02em;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       2. COMPONENTES BASE
+       ========================================================================= */
+    .arcane-card {
+      background: linear-gradient(155deg, var(--bg-850) 0%, var(--bg-900) 100%);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .arcane-card:hover {
+      border-color: var(--accent-border);
+    }
+
+    .stat-box {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .stat-box:hover {
+      border-color: var(--accent-main);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .roll-btn {
+      background: linear-gradient(135deg, var(--accent-main) 0%, var(--accent-strong) 100%);
+      color: var(--accent-contrast);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 12px;
+      min-height: 36px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .roll-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .roll-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      color: var(--accent-light);
+      white-space: nowrap;
+    }
+
+    .btn {
+      background: var(--bg-800);
+      color: var(--text-main);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      min-height: 36px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-700);
+      border-color: var(--accent-main);
+      color: var(--accent-light);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-strong));
+      color: var(--accent-contrast);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      color: var(--accent-contrast);
+    }
+
+    .btn-danger {
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--rose-300);
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose-500);
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      min-height: 30px;
+      font-size: 0.75rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--bg-950);
+      color: var(--text-main);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent-main);
+    }
+
+    /* =========================================================================
+       3. BARRA SUPERIOR DO FICHÁRIO
+       ========================================================================= */
+    .top-binder-bar {
+      background: var(--bg-900);
+      border-bottom: 1px solid var(--bg-700);
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    .binder-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+
+    .mobile-tools-toggle {
+      display: none;
+    }
+
+    .binder-collapsible {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sheet-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-950);
+      padding: 3px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--bg-700);
+    }
+
+    .sheet-switcher select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--accent-light);
+      padding: 4px 6px;
+      min-width: 140px;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       4. CABEÇALHO & PAINEL VITAL
+       ========================================================================= */
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .sheet-header-card {
+      padding: 16px;
+    }
+
+    .header-top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-main);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .char-name-input {
+      font-family: var(--font-serif) !important;
+      font-size: 1.2rem !important;
+      font-weight: 700;
+      color: var(--accent-light) !important;
+    }
+
+    .dynamic-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--bg-700);
+    }
+
+    .meta-item {
+      background: var(--bg-950);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .meta-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .meta-key-input {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      font-size: 0.72rem !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-main) !important;
+    }
+
+    .meta-val-input {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid var(--bg-700) !important;
+      border-radius: 0 !important;
+      padding: 3px 0 !important;
+      font-size: 0.88rem !important;
+    }
+
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
+    }
+
+    .section-card {
+      padding: 15px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--bg-700);
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      color: var(--accent-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+      gap: 10px;
+    }
+
+    .stat-box-name {
+      background: transparent !important;
+      border: none !important;
+      text-align: center;
+      font-size: 0.72rem !important;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted) !important;
+      padding: 0 !important;
+    }
+
+    .stat-box-val {
+      background: transparent !important;
+      border: none !important;
+      text-align: center;
+      font-family: var(--font-mono) !important;
+      font-size: 1.35rem !important;
+      font-weight: 800;
+      color: var(--text-main) !important;
+      padding: 2px 0 !important;
+    }
+
+    /* Barras de Recursos */
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .resource-item {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .resource-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .resource-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .resource-controls input[type="number"] {
+      width: 54px;
+      text-align: center;
+      padding: 4px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-950);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--bg-700);
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    /* Trilhas de Bolinhas (Pip Trackers) */
+    .pip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pip-item {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+    }
+
+    .pip-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .pip-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-main);
+      background: var(--bg-950);
+      transition: all 0.15s ease;
+    }
+
+    .pip-dot.active {
+      background: var(--accent-main);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* =========================================================================
+       5. NAVEGAÇÃO POR ABAS & CONTEÚDOS
+       ========================================================================= */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-900);
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--bg-700);
+    }
+
+    .tab-btn {
+      flex: 1 1 180px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      min-height: 42px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-850);
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-800);
+      color: var(--accent-light);
+      border-color: var(--accent-main);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Principal: Atributos & Perícias */
+    .attr-skills-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+    }
+
+    .attributes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+      gap: 10px;
+    }
+
+    .attr-card {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .attr-card:hover {
+      border-color: var(--accent-main);
+    }
+
+    .skills-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .skill-row {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 1.1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+    }
+
+    @media (max-width: 680px) {
+      .skill-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Ações, Ataques & Poderes */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 12px;
+    }
+
+    .action-card {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-card.equipped {
+      border-left: 4px solid var(--accent-main);
+    }
+
+    /* Inventário & Moedas */
+    .currencies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .currency-box {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .inventory-row {
+      display: grid;
+      grid-template-columns: auto 2fr 1fr auto auto auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    @media (max-width: 720px) {
+      .inventory-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Talentos & Diário */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 12px;
+    }
+
+    .feature-card {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .lore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       6. BANDEJA FLUTUANTE DE DADOS (CANTO INFERIOR DIREITO)
+       ========================================================================= */
+    .dice-tray-wrapper {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .dice-tray-wrapper.is-collapsed {
+      width: auto;
+    }
+
+    .dice-tray-card {
+      background: var(--bg-900);
+      border: 1px solid var(--accent-main);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.78), 0 0 20px var(--accent-glow);
+      overflow: hidden;
+    }
+
+    .dice-tray-header {
+      background: var(--bg-800);
+      padding: 10px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-bottom: 1px solid var(--bg-700);
+    }
+
+    .dice-tray-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dice-tray-body.collapsed {
+      display: none;
+    }
+
+    .quick-dice-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .quick-die-btn {
+      background: var(--bg-800);
+      border: 1px solid var(--bg-700);
+      color: var(--accent-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 2px;
+      min-height: 36px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .quick-die-btn:hover {
+      border-color: var(--accent-main);
+      background: var(--bg-700);
+    }
+
+    .roll-mode-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .mode-pill {
+      padding: 6px 4px;
+      min-height: 34px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      background: var(--bg-950);
+      border: 1px solid var(--bg-700);
+      color: var(--text-muted);
+    }
+
+    .mode-pill.active {
+      border-color: var(--accent-main);
+      color: var(--accent-light);
+      background: var(--bg-800);
+    }
+
+    .roll-result-box {
+      background: var(--bg-950);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .roll-history-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      border-top: 1px solid var(--bg-700);
+      padding-top: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-850);
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =========================================================================
+       7. MODAIS & TOAST (SEMPRE display: none QUANDO FECHADOS)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 10, 0.85);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-900);
+      border: 1px solid var(--accent-main);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px var(--accent-glow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast-notification {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10000;
+      background: var(--bg-800);
+      color: var(--accent-light);
+      border: 1px solid var(--accent-main);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .toast-notification.show {
+      display: block;
+    }
+
+    .muted-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       8. AJUSTES RESPONSIVOS PARA MOBILE (max-width: 768px)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 84px;
+      }
+
+      .top-binder-bar {
+        position: relative;
+        padding: 8px 10px;
+      }
+
+      .binder-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .brand-area {
+        width: 100%;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .mobile-tools-toggle {
+        display: inline-flex;
+        min-height: 40px;
+      }
+
+      .binder-collapsible {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--bg-700);
+      }
+
+      .binder-collapsible.open {
+        display: flex;
+      }
+
+      .toolbar-group {
+        width: 100%;
+      }
+
+      .sheet-switcher {
+        flex: 1 1 100%;
+      }
+
+      .toolbar-group .btn,
+      .toolbar-group select {
+        flex: 1 1 auto;
+        min-height: 40px;
+        font-size: 0.78rem;
+      }
+
+      .tab-btn {
+        flex: 1 1 calc(33.33% - 6px);
+        min-height: 42px;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+      }
+
+      .dice-tray-wrapper {
+        right: 12px;
+        bottom: 12px;
+        width: calc(100vw - 24px);
+      }
+
+      .dice-tray-wrapper.is-collapsed {
+        width: auto;
+      }
+
+      .toast-notification {
+        left: 12px;
+        right: 12px;
+        bottom: 68px;
+        text-align: center;
+      }
+    }
+    .sec-hidden { display: none !important; }
+  </style>
+</head>
+<body data-theme="arcane">
+
+  <!-- =======================================================================
+       BARRA SUPERIOR DO FICHÁRIO
+       ======================================================================= -->
+  <header class="top-binder-bar">
+    <div class="container binder-flex">
+      <div class="brand-area">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.3rem;">📒</span>
+          <div>
+            <div class="brand-title serif-title">Fichário Universal</div>
+            <div class="brand-subtitle" style="font-size:0.72rem; color:var(--text-muted);">Base Personalizável para Qualquer RPG</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="save-status-badge" class="pill-badge">🟢 Salvo</span>
+          <button type="button" class="btn btn-xs mobile-tools-toggle" data-action="toggle-mobile-menu" id="btn-mobile-menu">☰ Menu</button>
+        </div>
+      </div>
+
+      <div class="binder-collapsible" id="binder-collapsible-tools">
+        <div class="toolbar-group">
+          <div class="sheet-switcher">
+            <span style="font-size:0.75rem; color:var(--text-muted);">Ficha:</span>
+            <select id="sheet-selector" data-change="switch-sheet" aria-label="Selecionar ficha"></select>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="open-new-sheet">＋ Nova Ficha</button>
+          <button type="button" class="btn" data-action="duplicate-sheet">📑 Duplicar</button>
+          <button type="button" class="btn btn-danger" data-action="delete-sheet" title="Excluir ficha atual">🗑️</button>
+        </div>
+
+        <div class="toolbar-group">
+          <select id="theme-selector" data-change="change-theme" style="width:auto; padding:6px 8px; font-size:0.8rem;" aria-label="Tema Visual">
+            <option value="arcane">✨ Arcano Dourado</option>
+            <option value="cyberpunk">⚡ Neon Cyberpunk</option>
+            <option value="crimson">🩸 Carmesim Sombrio</option>
+            <option value="emerald">🌿 Esmeralda Mística</option>
+          </select>
+          <button type="button" class="btn" data-action="open-sections">⚙️ Seções</button>
+          <button type="button" class="btn" data-action="open-tutorial">❓ Tutorial</button>
+          <button type="button" class="btn" data-action="export-json">⬇️ Exportar JSON</button>
+          <button type="button" class="btn" data-action="export-all">⬇️ Exportar Todas</button>
+          <button type="button" class="btn" data-action="open-export-modal">📋 Ver/Copiar JSON</button>
+          <button type="button" class="btn" data-action="trigger-import-json">⬆️ Importar JSON</button>
+          <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="btn" data-action="open-paste-modal">📥 Colar JSON</button>
+          <button type="button" class="btn btn-danger" data-action="reset-sheet">🧹 Zerar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       CONTEÚDO PRINCIPAL DA FICHA ATIVA
+       ======================================================================= -->
+  <main class="container main-stack">
+
+    <!-- 1. CABEÇALHO & METADADOS DINÂMICOS -->
+    <section class="arcane-card sheet-header-card">
+      <div class="header-top-grid">
+        <div>
+          <label class="field-label" for="char-name">Nome do Personagem / Entidade</label>
+          <input type="text" id="char-name" class="char-name-input" data-input="char-name" placeholder="Ex: Kaelen Solari" />
+        </div>
+        <div>
+          <label class="field-label" for="char-subtitle">Conceito / Subtítulo</label>
+          <input type="text" id="char-subtitle" data-input="char-subtitle" placeholder="Ex: Lâmina Arcana • Nível 3" />
+        </div>
+        <div>
+          <label class="field-label" for="char-system">Sistema / Campanha</label>
+          <input type="text" id="char-system" data-input="char-system" placeholder="Ex: D&D, Cyberpunk, Próprio..." />
+        </div>
+        <div>
+          <label class="field-label" for="base-dice-select">Dado Base de Teste</label>
+          <div style="display:flex; gap:6px;">
+            <select id="base-dice-select" data-change="base-dice-select">
+              <option value="1d20">1d20 (Roll-Over)</option>
+              <option value="1d10">1d10 (Cyberpunk)</option>
+              <option value="2d6">2d6 (PbtA / Traveller)</option>
+              <option value="3d6">3d6 (GURPS / Clássico)</option>
+              <option value="1d100">1d100 (Roll-Under)</option>
+              <option value="1d6">1d6 (Sistemas Leves)</option>
+              <option value="CUSTOM">Fórmula Customizada...</option>
+            </select>
+            <input type="text" id="base-dice-custom" class="mono" data-input="base-dice-custom" placeholder="Ex: 2d10" style="display:none; width:95px;" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <span class="muted-hint">Campos de Identidade Personalizáveis (edite o rótulo ou o valor):</span>
+        <button type="button" class="btn btn-xs btn-primary" data-action="add-meta">＋ Campo</button>
+      </div>
+      <div class="dynamic-meta-grid" id="dynamic-meta-container"></div>
+    </section>
+
+    <!-- 2. PAINEL VITAL: ESTATÍSTICAS RÁPIDAS, BARRAS DE RECURSO & MARCADORES -->
+    <section class="vitals-grid">
+      <!-- Estatísticas Rápidas -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">🛡️ Estatísticas Rápidas</h2>
+          <button type="button" class="btn btn-xs" data-action="add-stat">＋ Stat</button>
+        </div>
+        <div class="stat-boxes-grid" id="stat-boxes-container"></div>
+      </div>
+
+      <!-- Barras de Recurso -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">❤️ Barras de Recurso</h2>
+          <button type="button" class="btn btn-xs" data-action="add-resource">＋ Recurso</button>
+        </div>
+        <div class="resource-list" id="resources-container"></div>
+      </div>
+
+      <!-- Trilhas de Marcadores -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">🔘 Marcadores & Cargas</h2>
+          <button type="button" class="btn btn-xs" data-action="add-pip">＋ Trilha</button>
+        </div>
+        <div class="pip-list" id="pips-container"></div>
+      </div>
+    </section>
+
+    <!-- 3. NAVEGAÇÃO POR ABAS -->
+    <nav class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="tab-main">📊 Principal (Atributos, Perícias & Ações)</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-inventory">🎒 Inventário & Moedas</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="tab-features">✨ Talentos & Diário</button>
+    </nav>
+
+    <!-- ABA 1: PRINCIPAL (ATRIBUTOS, PERÍCIAS & AÇÕES) -->
+    <section id="tab-main" class="tab-panel active">
+      <div class="attr-skills-layout">
+        <!-- Atributos Base -->
+        <div class="arcane-card section-card">
+          <div class="section-header">
+            <h2 class="section-title">🧬 Atributos Base</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select id="global-calc-mode" data-change="global-calc-mode" style="width:auto; font-size:0.76rem; padding:5px 6px;">
+                <option value="d20">Padrão: (Val-10)/2</option>
+                <option value="direct">Padrão: +Valor Direto</option>
+                <option value="under">Padrão: Alvo ≤ Val</option>
+                <option value="manual">Padrão: Manual</option>
+              </select>
+              <button type="button" class="btn btn-xs btn-primary" data-action="add-attr">＋ Atributo</button>
+            </div>
+          </div>
+          <div class="attributes-grid" id="attributes-container"></div>
+        </div>
+
+        <!-- Perícias & Testes -->
+        <div class="arcane-card section-card">
+          <div class="section-header">
+            <h2 class="section-title">🎯 Perícias & Testes</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <label style="font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:4px;">
+                Bônus Base:
+                <input type="number" id="prof-bonus-input" data-input="prof-bonus" style="width:54px; padding:4px; text-align:center;" class="mono" />
+              </label>
+              <button type="button" class="btn btn-xs btn-primary" data-action="add-skill">＋ Perícia</button>
+            </div>
+          </div>
+          <div class="skills-table" id="skills-container"></div>
+        </div>
+      </div>
+
+      <!-- Ações, Ataques & Poderes -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">⚔️ Ações, Ataques & Poderes</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="action-search" data-input="action-search" placeholder="🔍 Filtrar ações..." style="width:180px;" />
+            <select id="action-tag-filter" data-change="action-tag-filter" style="width:145px;">
+              <option value="ALL">Todas Categorias</option>
+            </select>
+            <button type="button" class="btn btn-primary" data-action="open-action-modal">＋ Nova Ação</button>
+          </div>
+        </div>
+        <div class="actions-grid" id="actions-container"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: INVENTÁRIO & MOEDAS -->
+    <section id="tab-inventory" class="tab-panel">
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">💰 Moedas & Recursos Financeiros</h2>
+          <button type="button" class="btn btn-xs btn-primary" data-action="add-currency">＋ Moeda</button>
+        </div>
+        <div class="currencies-grid" id="currencies-container"></div>
+
+        <div class="section-header" style="margin-top:16px;">
+          <h2 class="section-title">🎒 Equipamentos & Itens</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label style="font-size:0.8rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="toggle-encumbrance" data-change="toggle-encumbrance" style="width:16px; height:16px;" />
+              Controlar Carga
+            </label>
+            <div id="encumbrance-controls" style="display:flex; align-items:center; gap:6px; font-size:0.8rem;">
+              <span>Máx:</span>
+              <input type="number" id="max-weight-input" data-input="max-weight" style="width:68px; padding:4px;" class="mono" />
+              <select id="weight-attr-select" data-change="weight-attr" style="width:auto; padding:4px; font-size:0.76rem;">
+                <option value="">Manual</option>
+              </select>
+              <span id="weight-mult-wrap">× <input type="number" id="weight-mult-input" data-input="weight-mult" step="any" min="0" style="width:58px; padding:4px;" class="mono" title="Multiplicador do atributo" /></span>
+            </div>
+            <button type="button" class="btn btn-primary btn-xs" data-action="add-item">＋ Novo Item</button>
+          </div>
+        </div>
+
+        <div id="encumbrance-bar-wrap" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:4px;">
+            <span class="muted-hint">Carga Total Transportada</span>
+            <span id="weight-summary-text" class="mono">0 / 100</span>
+          </div>
+          <div class="progress-track">
+            <div id="weight-progress-fill" class="progress-fill" style="width:0%; background:var(--accent-main);"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;" id="inventory-container"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: TALENTOS & DIÁRIO -->
+    <section id="tab-features" class="tab-panel">
+      <!-- Talentos & Regras -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">✨ Talentos, Traços, Implantes & Regras Próprias</h2>
+          <button type="button" class="btn btn-primary btn-xs" data-action="add-feature">＋ Novo Talento</button>
+        </div>
+        <div class="features-grid" id="features-container"></div>
+      </div>
+
+      <!-- Diário & Blocos de Lore -->
+      <div class="arcane-card section-card">
+        <div class="section-header">
+          <h2 class="section-title">📖 Diário de Campanha & Anotações</h2>
+          <button type="button" class="btn btn-primary btn-xs" data-action="new-session-entry">＋ Nova Sessão Datada</button>
+        </div>
+        <textarea id="journal-notes-area" data-input="notes-journal" rows="8" placeholder="Registre eventos, pistas, NPCs e decisões da campanha..."></textarea>
+
+        <div class="section-header" style="margin-top:16px;">
+          <h2 class="section-title">🏛️ Blocos de História & Lore</h2>
+          <button type="button" class="btn btn-xs btn-primary" data-action="add-lore-block">＋ Novo Bloco</button>
+        </div>
+        <div class="lore-grid" id="lore-blocks-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       BANDEJA FLUTUANTE DE DADOS (CANTO INFERIOR DIREITO)
+       ======================================================================= -->
+  <aside class="dice-tray-wrapper" id="dice-tray-wrapper" aria-label="Bandeja de Dados">
+    <div class="dice-tray-card">
+      <div class="dice-tray-header" data-action="toggle-dice-tray">
+        <span style="font-weight:700; font-size:0.88rem; color:var(--accent-light);">🎲 Dados</span>
+        <span id="dice-tray-chevron" class="mono" style="font-size:0.78rem; color:var(--text-muted);">▼ Minimizar</span>
+      </div>
+      <div class="dice-tray-body" id="dice-tray-body">
+        <div class="quick-dice-row">
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="4">d4</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="6">d6</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="8">d8</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="10">d10</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="12">d12</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="20">d20</button>
+          <button type="button" class="quick-die-btn" data-action="quick-die" data-die="100">d100</button>
+        </div>
+
+        <div class="roll-mode-group">
+          <button type="button" class="mode-pill active" data-action="set-roll-mode" data-rmode="normal">Normal</button>
+          <button type="button" class="mode-pill" data-action="set-roll-mode" data-rmode="adv">Vantagem (2×)</button>
+          <button type="button" class="mode-pill" data-action="set-roll-mode" data-rmode="dis">Desvant. (2×)</button>
+        </div>
+
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="custom-formula-input" class="mono" placeholder="Ex: 3d6+2 ou 1d10+1d4" />
+          <button type="button" class="roll-btn" data-action="roll-custom">Rolar</button>
+        </div>
+
+        <div class="roll-result-box">
+          <div style="font-size:0.74rem; color:var(--text-muted);" id="roll-result-label">Pronto para rolar</div>
+          <div class="mono" style="font-size:1.55rem; font-weight:800; color:var(--accent-light);" id="roll-result-total">—</div>
+          <div class="mono" style="font-size:0.74rem; color:var(--text-muted);" id="roll-result-detail">Toque em qualquer dado, atributo ou perícia</div>
+        </div>
+
+        <div>
+          <button type="button" class="btn btn-xs" data-action="toggle-history" style="width:100%; justify-content:space-between;">
+            <span>📜 Histórico (<span id="history-count">0</span>)</span>
+            <span id="history-chevron">▸</span>
+          </button>
+          <div class="roll-history-list" id="roll-history-list" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       MODAIS CUSTOMIZADOS (ZERO alert/confirm/prompt)
+       ======================================================================= -->
+
+  <!-- Modal: Nova Ficha (Modelos) -->
+  <div class="modal-backdrop" id="modal-new-sheet">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title">📒 Criar Nova Ficha no Fichário</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-new-sheet">✕</button>
+      </div>
+      <p class="muted-hint" style="margin-bottom:12px;">Escolha um modelo inicial. Você poderá alterar, renomear ou remover qualquer elemento depois:</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap:10px;">
+        <button type="button" class="arcane-card" style="padding:12px; text-align:left;" data-action="create-template" data-template="blank">
+          <div style="font-weight:700; color:var(--accent-light); margin-bottom:4px;">📄 100% Em Branco / Livre</div>
+          <div class="muted-hint">Base limpa mínima para construir qualquer sistema próprio do zero.</div>
+        </button>
+        <button type="button" class="arcane-card" style="padding:12px; text-align:left;" data-action="create-template" data-template="fantasy_d20">
+          <div style="font-weight:700; color:var(--gold-300); margin-bottom:4px;">🐉 Modelo Fantasia d20</div>
+          <div class="muted-hint">6 atributos (FOR–CAR), CA, PV, Mana, perícias e armas.</div>
+        </button>
+        <button type="button" class="arcane-card" style="padding:12px; text-align:left;" data-action="create-template" data-template="cyberpunk_d10">
+          <div style="font-weight:700; color:var(--sky-300); margin-bottom:4px;">🦾 Modelo Cyberpunk / Sci-Fi d10</div>
+          <div class="muted-hint">INT, REF, TEC, EMP, COR, VON, Blindagem, Humanidade e Cyberware.</div>
+        </button>
+        <button type="button" class="arcane-card" style="padding:12px; text-align:left;" data-action="create-template" data-template="investigation_d100">
+          <div style="font-weight:700; color:var(--emerald-300); margin-bottom:4px;">🔍 Modelo Investigação d100</div>
+          <div class="muted-hint">Rolagem abaixo do alvo (Roll-Under ≤ Alvo), Sanidade e Pistas.</div>
+        </button>
+      </div>
+      <div id="own-templates" style="display:flex; flex-direction:column; gap:6px; margin-top:12px;"></div>
+      <button type="button" class="btn btn-primary" style="margin-top:8px;" data-action="save-template">💾 Salvar a ficha atual como modelo</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-sections">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title">⚙️ Seções desta ficha</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-sections">✕</button>
+      </div>
+      <p class="muted-hint" style="margin-bottom:10px;">Desmarque para esconder. Escreva para renomear; deixe vazio para o nome original. Nada é apagado.</p>
+      <div id="sections-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Criar / Editar Ação ou Poder -->
+  <div class="modal-backdrop" id="modal-action-editor">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title" id="action-modal-title">⚔️ Nova Ação / Poder</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-action-editor">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="act-edit-id" />
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:8px;">
+          <div>
+            <label class="field-label">Nome da Ação / Poder</label>
+            <input type="text" id="act-name" placeholder="Ex: Espada Rúnica / Raio Plasma" />
+          </div>
+          <div>
+            <label class="field-label">Categoria / Tag Livre</label>
+            <input type="text" id="act-tag" placeholder="Ex: Arma, Magia, Cyberware..." />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap:8px;">
+          <div>
+            <label class="field-label">Atributo no Teste</label>
+            <select id="act-attr"></select>
+          </div>
+          <div>
+            <label class="field-label">Bônus Extra Teste</label>
+            <input type="number" id="act-hit-bonus" value="0" class="mono" />
+          </div>
+          <div>
+            <label class="field-label">Somar Bônus Base?</label>
+            <select id="act-use-prof">
+              <option value="1">Sim (+Bônus Base)</option>
+              <option value="0">Não</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap:8px;">
+          <div>
+            <label class="field-label">Fórmula de Dano / Efeito</label>
+            <input type="text" id="act-damage" class="mono" placeholder="Ex: 1d10+1d4+2 ou 2d6+3" />
+          </div>
+          <div>
+            <label class="field-label">Custo / Alcance / Uso</label>
+            <input type="text" id="act-cost" placeholder="Ex: 2 Mana / 18m / 1 Ação" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Descrição & Regras</label>
+          <textarea id="act-desc" rows="3" placeholder="Detalhes do efeito, tipo de dano, resistência..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn" data-action="close-modal" data-modal="modal-action-editor">Cancelar</button>
+          <button type="button" class="btn btn-primary" data-action="save-action">💾 Salvar Ação</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ver / Copiar JSON -->
+  <div class="modal-backdrop" id="modal-export-json">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title">📋 JSON da Ficha Atual</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-export-json">✕</button>
+      </div>
+      <p class="muted-hint" style="margin-bottom:8px;">Copie o código abaixo para fazer backup ou compartilhar sua ficha:</p>
+      <textarea id="export-json-area" rows="9" class="mono" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button type="button" class="btn" data-action="close-modal" data-modal="modal-export-json">Fechar</button>
+        <button type="button" class="btn btn-primary" data-action="copy-export-textarea">📋 Copiar Texto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Colar JSON -->
+  <div class="modal-backdrop" id="modal-paste-json">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title">📥 Importar / Colar JSON</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-paste-json">✕</button>
+      </div>
+      <p class="muted-hint" style="margin-bottom:8px;">Cole abaixo o JSON de uma ficha para adicioná-la ao fichário:</p>
+      <textarea id="paste-json-area" rows="9" class="mono" placeholder='{"name": "Personagem", ...}'></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button type="button" class="btn" data-action="close-modal" data-modal="modal-paste-json">Cancelar</button>
+        <button type="button" class="btn btn-primary" data-action="confirm-paste-json">⬆️ Carregar Ficha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmação Genérica -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="section-header">
+        <h3 class="section-title" id="confirm-title">Confirmar Ação</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-confirm">✕</button>
+      </div>
+      <p id="confirm-message" style="font-size:0.9rem; margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" data-action="close-modal" data-modal="modal-confirm">Cancelar</button>
+        <button type="button" class="btn btn-danger" data-action="confirm-yes">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tutorial Interativo -->
+  <div class="modal-backdrop" id="modal-tutorial">
+    <div class="modal-box">
+      <div class="section-header">
+        <h3 class="section-title" id="tut-step-title">📖 Guia Rápido</h3>
+        <button type="button" class="btn btn-xs" data-action="close-modal" data-modal="modal-tutorial">✕</button>
+      </div>
+      <div id="tut-step-body" style="font-size:0.9rem; line-height:1.6; min-height:110px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:10px; border-top:1px solid var(--bg-700);">
+        <span class="mono muted-hint" id="tut-step-counter">Passo 1 de 4</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" data-action="tut-prev" id="btn-tut-prev">← Anterior</button>
+          <button type="button" class="btn btn-primary" data-action="tut-next" id="btn-tut-next">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Toast -->
+  <div class="toast-notification" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. UTILITÁRIOS SEGUROS (HTML ESCAPE, STORAGE, CLIPBOARD, DADOS)
+         ======================================================================= */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function uid(prefix) {
+        return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 3000);
+      }
+
+      function safeCopyText(text, textareaEl) {
+        try {
+          if (textareaEl) {
+            textareaEl.focus();
+            textareaEl.select();
+            const ok = document.execCommand("copy");
+            if (ok) return true;
+          }
+        } catch (e) {}
+
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(text).catch(function () {});
+            return true;
+          }
+        } catch (e) {}
+
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(temp);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Parser seguro de fórmulas de dados (suporta ex: 1d20+5, 2d6+1d4+3, 1d100)
+      function evaluateDiceExpression(exprRaw) {
+        const clean = String(exprRaw || "").replace(/\s+/g, "").toLowerCase();
+        if (!clean) return { total: 0, breakdown: "0", rolls: [] };
+
+        const tokens = clean.match(/[+-]?[^+-]+/g) || [];
+        let total = 0;
+        const parts = [];
+        const allRolls = [];
+
+        for (let t = 0; t < tokens.length; t++) {
+          const tok = tokens[t];
+          const sign = tok.charAt(0) === "-" ? -1 : 1;
+          const body = tok.replace(/^[+-]/, "");
+
+          if (body.indexOf("d") !== -1) {
+            const split = body.split("d");
+            const count = Math.min(100, Math.max(1, parseInt(split[0] || "1", 10) || 1));
+            const sides = Math.min(1000, Math.max(2, parseInt(split[1] || "6", 10) || 6));
+            const subRolls = [];
+            let subSum = 0;
+            for (let i = 0; i < count; i++) {
+              const r = Math.floor(Math.random() * sides) + 1;
+              subRolls.push(r);
+              subSum += r;
+              allRolls.push({ sides: sides, val: r });
+            }
+            total += sign * subSum;
+            const prefix = parts.length > 0 ? (sign < 0 ? " - " : " + ") : (sign < 0 ? "-" : "");
+            parts.push(prefix + count + "d" + sides + "[" + subRolls.join(",") + "]");
+          } else {
+            const num = parseInt(body, 10);
+            if (!isNaN(num)) {
+              total += sign * num;
+              const prefix = parts.length > 0 ? (sign < 0 ? " - " : " + ") : (sign < 0 ? "-" : "");
+              parts.push(prefix + num);
+            }
+          }
+        }
+
+        return {
+          total: total,
+          breakdown: parts.join("") || "0",
+          rolls: allRolls
+        };
+      }
+
+      /* =======================================================================
+         2. MODELOS DE FICHA (TEMPLATES MULTI-SISTEMA)
+         ======================================================================= */
+      function createTemplateSheet(type) {
+        if (type === "blank") {
+          return {
+            id: uid("sheet"),
+            name: "Personagem Livre",
+            subtitle: "Conceito • Nível 1",
+            system: "Sistema Próprio",
+            baseDice: "1d20",
+            customBaseDice: "2d10",
+            globalCalcMode: "direct",
+            profBonus: 0,
+            metaFields: [
+              { id: uid("m"), key: "Arquétipo / Classe", value: "" },
+              { id: uid("m"), key: "Origem", value: "" }
+            ],
+            statBoxes: [
+              { id: uid("st"), name: "Defesa", value: "10", rollFormula: "" },
+              { id: uid("st"), name: "Iniciativa", value: "+0", rollFormula: "1d20+0" },
+              { id: uid("st"), name: "Deslocamento", value: "9m", rollFormula: "" }
+            ],
+            resources: [
+              { id: uid("res"), name: "Pontos de Vida", current: 12, max: 12, temp: 0, color: "#10b981" }
+            ],
+            pips: [
+              { id: uid("pip"), name: "Pontos de Sorte / Destino", total: 3, used: 0 }
+            ],
+            attributes: [
+              { id: uid("at"), name: "Físico", value: 2, calcMode: "direct", manualMod: 0 },
+              { id: uid("at"), name: "Agilidade", value: 2, calcMode: "direct", manualMod: 0 },
+              { id: uid("at"), name: "Mente", value: 2, calcMode: "direct", manualMod: 0 },
+              { id: uid("at"), name: "Espírito", value: 2, calcMode: "direct", manualMod: 0 }
+            ],
+            skills: [
+              { id: uid("sk"), name: "Atletismo", attrId: "", mult: 0, flat: 0 },
+              { id: uid("sk"), name: "Percepção", attrId: "", mult: 0, flat: 0 }
+            ],
+            actions: [],
+            currencies: [
+              { id: uid("cur"), name: "Moedas / Créditos", amount: 50 }
+            ],
+            encumbranceEnabled: false,
+            maxWeight: 50,
+            weightAttrId: "",
+            inventory: [],
+            features: [],
+            notesJournal: "",
+            loreBlocks: [
+              { id: uid("lr"), title: "Aparência & Traços", content: "" },
+              { id: uid("lr"), title: "História & Objetivos", content: "" }
+            ]
+          };
+        }
+
+        if (type === "cyberpunk_d10") {
+          const atInt = uid("at"), atRef = uid("at"), atTec = uid("at"), atEmp = uid("at"), atCor = uid("at"), atVon = uid("at");
+          return {
+            id: uid("sheet"),
+            name: "Vex 'Zero' Mercer",
+            subtitle: "Trilha-Redes • Reputação 4",
+            system: "Cyberpunk / Sci-Fi d10",
+            baseDice: "1d10",
+            customBaseDice: "1d10",
+            globalCalcMode: "direct",
+            profBonus: 2,
+            metaFields: [
+              { id: uid("m"), key: "Função", value: "Netrunner" },
+              { id: uid("m"), key: "Origem", value: "Setor Industrial 7" },
+              { id: uid("m"), key: "Estilo", value: "Tático Neon" }
+            ],
+            statBoxes: [
+              { id: uid("st"), name: "Blindagem (SP)", value: "11", rollFormula: "" },
+              { id: uid("st"), name: "Iniciativa", value: "+7", rollFormula: "1d10+7" },
+              { id: uid("st"), name: "Movimento", value: "12m", rollFormula: "" },
+              { id: uid("st"), name: "Interface", value: "+4", rollFormula: "1d10+4" }
+            ],
+            resources: [
+              { id: uid("res"), name: "Pontos de Vida (PV)", current: 35, max: 35, temp: 0, color: "#06b6d4" },
+              { id: uid("res"), name: "Humanidade", current: 54, max: 70, temp: 0, color: "#d946ef" }
+            ],
+            pips: [
+              { id: uid("pip"), name: "Sorte / Borda", total: 6, used: 1 },
+              { id: uid("pip"), name: "Cargas de RAM", total: 4, used: 0 }
+            ],
+            attributes: [
+              { id: atInt, name: "Inteligência", value: 8, calcMode: "direct", manualMod: 0 },
+              { id: atRef, name: "Reflexos", value: 7, calcMode: "direct", manualMod: 0 },
+              { id: atTec, name: "Técnica", value: 7, calcMode: "direct", manualMod: 0 },
+              { id: atEmp, name: "Empatia", value: 5, calcMode: "direct", manualMod: 0 },
+              { id: atCor, name: "Corpo", value: 5, calcMode: "direct", manualMod: 0 },
+              { id: atVon, name: "Vontade", value: 6, calcMode: "direct", manualMod: 0 }
+            ],
+            skills: [
+              { id: uid("sk"), name: "Hackear / Interface", attrId: atInt, mult: 2, flat: 0 },
+              { id: uid("sk"), name: "Armas Curtas", attrId: atRef, mult: 2, flat: 0 },
+              { id: uid("sk"), name: "Eletrônica & Segurança", attrId: atTec, mult: 2, flat: 0 },
+              { id: uid("sk"), name: "Percepção", attrId: atInt, mult: 1, flat: 0 },
+              { id: uid("sk"), name: "Furtividade", attrId: atRef, mult: 1, flat: 0 }
+            ],
+            actions: [
+              { id: uid("ac"), name: "Pistola Pesada Militech", tag: "Arma", attrId: atRef, hitBonus: 0, useProf: true, damage: "3d6", cost: "12 balas • 25m", desc: "Arma semiautomática de alto calibre.", equipped: true },
+              { id: uid("ac"), name: "Quebra-Gelo Neural (Zap)", tag: "Cyberware", attrId: atInt, hitBonus: 2, useProf: true, damage: "2d6", cost: "1 Ação Net", desc: "Causa dano direto a programas ou ciberdecks inimigos.", equipped: true }
+            ],
+            currencies: [
+              { id: uid("cur"), name: "Eurodólares (€$)", amount: 1250 },
+              { id: uid("cur"), name: "Cripto-Fichas", amount: 3 }
+            ],
+            encumbranceEnabled: true,
+            maxWeight: 75,
+            weightAttrId: atCor,
+            inventory: [
+              { id: uid("it"), name: "Cyberdeck ZetaTech", category: "Hardware", qty: 1, weight: 1, equipped: true, desc: "7 slots de programas." },
+              { id: uid("it"), name: "Jaqueta Kevlar", category: "Armadura", qty: 1, weight: 3, equipped: true, desc: "Proteção balística SP 11." }
+            ],
+            features: [
+              { id: uid("ft"), title: "Olhos Cibernéticos Kiroshi", origin: "Cyberware", desc: "Visão no escuro, zoom 10x e análise térmica." }
+            ],
+            notesJournal: "Contato principal: Fixer Mama Welles no Afterlife.",
+            loreBlocks: [
+              { id: uid("lr"), title: "Aparência & Implantes", content: "Sobretudo escuro com circuitos ciano na gola." },
+              { id: uid("lr"), title: "Aliados & Inimigos", content: "Corporação Arasaka monitorando o distrito." }
+            ]
+          };
+        }
+
+        if (type === "investigation_d100") {
+          const atFor = uid("at"), atDes = uid("at"), atInt = uid("at"), atPod = uid("at"), atEdu = uid("at");
+          return {
+            id: uid("sheet"),
+            name: "Dra. Helena Vance",
+            subtitle: "Arqueóloga & Ocultista • 34 anos",
+            system: "Investigação d100 (Roll-Under)",
+            baseDice: "1d100",
+            customBaseDice: "1d100",
+            globalCalcMode: "under",
+            profBonus: 0,
+            metaFields: [
+              { id: uid("m"), key: "Ocupação", value: "Arqueóloga" },
+              { id: uid("m"), key: "Residência", value: "Arkham" }
+            ],
+            statBoxes: [
+              { id: uid("st"), name: "Esquiva", value: "35%", rollFormula: "1d100" },
+              { id: uid("st"), name: "Bônus Dano", value: "0", rollFormula: "" },
+              { id: uid("st"), name: "Movimento", value: "8", rollFormula: "" }
+            ],
+            resources: [
+              { id: uid("res"), name: "Pontos de Vida", current: 11, max: 11, temp: 0, color: "#ef4444" },
+              { id: uid("res"), name: "Sanidade", current: 62, max: 75, temp: 0, color: "#8b5cf6" },
+              { id: uid("res"), name: "Pontos de Magia", current: 14, max: 14, temp: 0, color: "#3b82f6" }
+            ],
+            pips: [
+              { id: uid("pip"), name: "Lesões Graves / Traumas", total: 3, used: 0 }
+            ],
+            attributes: [
+              { id: atFor, name: "Força", value: 45, calcMode: "under", manualMod: 0 },
+              { id: atDes, name: "Destreza", value: 60, calcMode: "under", manualMod: 0 },
+              { id: atInt, name: "Inteligência", value: 80, calcMode: "under", manualMod: 0 },
+              { id: atPod, name: "Poder", value: 70, calcMode: "under", manualMod: 0 },
+              { id: atEdu, name: "Educação", value: 85, calcMode: "under", manualMod: 0 }
+            ],
+            skills: [
+              { id: uid("sk"), name: "Usar Bibliotecas", attrId: atEdu, mult: 0, flat: -10 },
+              { id: uid("sk"), name: "Encontrar (Percepção)", attrId: atInt, mult: 0, flat: -15 },
+              { id: uid("sk"), name: "Ocultismo", attrId: atPod, mult: 0, flat: -10 },
+              { id: uid("sk"), name: "Armas de Fogo (Pistola)", attrId: atDes, mult: 0, flat: -15 }
+            ],
+            actions: [
+              { id: uid("ac"), name: "Revólver .38", tag: "Arma", attrId: atDes, hitBonus: -15, useProf: false, damage: "1d10", cost: "6 tiros • 15m", desc: "Falha crítica no 96-100.", equipped: true }
+            ],
+            currencies: [
+              { id: uid("cur"), name: "Dólares ($)", amount: 180 }
+            ],
+            encumbranceEnabled: false,
+            maxWeight: 30,
+            weightAttrId: "",
+            inventory: [
+              { id: uid("it"), name: "Diário Encadernado", category: "Pista", qty: 1, weight: 1, equipped: true, desc: "Anotações em latim arcaico." },
+              { id: uid("it"), name: "Lanterna Elétrica", category: "Equipamento", qty: 1, weight: 1, equipped: true, desc: "Bateria para 6 horas." }
+            ],
+            features: [
+              { id: uid("ft"), title: "Mente Analítica", origin: "Traço", desc: "Recebe pistas extras ao examinar documentos antigos." }
+            ],
+            notesJournal: "Investigar o desaparecimento na biblioteca municipal.",
+            loreBlocks: [
+              { id: uid("lr"), title: "Itens Estimados", content: "Relógio de bolso herdado do avô." }
+            ]
+          };
+        }
+
+        // Padrão: Modelo Fantasia d20
+        const atFor = uid("at"), atDes = uid("at"), atCon = uid("at"), atInt = uid("at"), atSab = uid("at"), atCar = uid("at");
+        return {
+          id: uid("sheet"),
+          name: "Kaelen Solari",
+          subtitle: "Lâmina Arcana • Nível 3",
+          system: "Fantasia d20 (Personalizável)",
+          baseDice: "1d20",
+          customBaseDice: "1d20",
+          globalCalcMode: "d20",
+          profBonus: 2,
+          metaFields: [
+            { id: uid("m"), key: "Classe / Arquétipo", value: "Lâmina Arcana" },
+            { id: uid("m"), key: "Espécie / Linhagem", value: "Meio-Elfo" },
+            { id: uid("m"), key: "Nível / Patente", value: "3" },
+            { id: uid("m"), key: "Antecedente", value: "Erudito Errante" }
+          ],
+          statBoxes: [
+            { id: uid("st"), name: "Defesa / CA", value: "16", rollFormula: "" },
+            { id: uid("st"), name: "Iniciativa", value: "+3", rollFormula: "1d20+3" },
+            { id: uid("st"), name: "Deslocamento", value: "9m", rollFormula: "" },
+            { id: uid("st"), name: "Percepção Pass.", value: "13", rollFormula: "" }
+          ],
+          resources: [
+            { id: uid("res"), name: "Pontos de Vida", current: 24, max: 24, temp: 0, color: "#10b981" },
+            { id: uid("res"), name: "Mana / Energia Arcana", current: 12, max: 12, temp: 0, color: "#9333ea" }
+          ],
+          pips: [
+            { id: uid("pip"), name: "Testes contra a Morte", total: 3, used: 0 },
+            { id: uid("pip"), name: "Inspiração / Cargas", total: 3, used: 1 }
+          ],
+          attributes: [
+            { id: atFor, name: "Força", value: 12, calcMode: "d20", manualMod: 0 },
+            { id: atDes, name: "Destreza", value: 16, calcMode: "d20", manualMod: 0 },
+            { id: atCon, name: "Constituição", value: 14, calcMode: "d20", manualMod: 0 },
+            { id: atInt, name: "Inteligência", value: 16, calcMode: "d20", manualMod: 0 },
+            { id: atSab, name: "Sabedoria", value: 12, calcMode: "d20", manualMod: 0 },
+            { id: atCar, name: "Carisma", value: 10, calcMode: "d20", manualMod: 0 }
+          ],
+          skills: [
+            { id: uid("sk"), name: "Acrobacia", attrId: atDes, mult: 1, flat: 0 },
+            { id: uid("sk"), name: "Arcanismo", attrId: atInt, mult: 2, flat: 0 },
+            { id: uid("sk"), name: "Atletismo", attrId: atFor, mult: 0, flat: 0 },
+            { id: uid("sk"), name: "Furtividade", attrId: atDes, mult: 1, flat: 0 },
+            { id: uid("sk"), name: "Investigação", attrId: atInt, mult: 1, flat: 0 },
+            { id: uid("sk"), name: "Percepção", attrId: atSab, mult: 1, flat: 0 }
+          ],
+          actions: [
+            { id: uid("ac"), name: "Rapieira Rúnica", tag: "Arma", attrId: atDes, hitBonus: 1, useProf: true, damage: "1d8+4", cost: "1 Ação • Corpo a corpo", desc: "Lâmina gravada com runas de impacto.", equipped: true },
+            { id: uid("ac"), name: "Raio de Fogo", tag: "Magia", attrId: atInt, hitBonus: 0, useProf: true, damage: "1d10+1d4+2", cost: "Truque • 36m", desc: "Dispara um feixe incandescente contra o alvo.", equipped: true },
+            { id: uid("ac"), name: "Explosão Arcana", tag: "Poder", attrId: atInt, hitBonus: 0, useProf: true, damage: "3d6+3", cost: "3 Mana • Cone 4,5m", desc: "Libera energia pura em área.", equipped: false }
+          ],
+          currencies: [
+            { id: uid("cur"), name: "Ouro (PO)", amount: 45 },
+            { id: uid("cur"), name: "Prata (PP)", amount: 120 },
+            { id: uid("cur"), name: "Cobre (PC)", amount: 30 }
+          ],
+          encumbranceEnabled: true,
+          maxWeight: 180,
+          weightAttrId: atFor,
+          inventory: [
+            { id: uid("it"), name: "Rapieira Rúnica", category: "Arma", qty: 1, weight: 2, equipped: true, desc: "Arma principal." },
+            { id: uid("it"), name: "Armadura de Couro Batido", category: "Armadura", qty: 1, weight: 13, equipped: true, desc: "CA base 12 + DES." },
+            { id: uid("it"), name: "Poção de Cura Menor", category: "Consumível", qty: 2, weight: 1, equipped: false, desc: "Recupera 2d4+2 PV." }
+          ],
+          features: [
+            { id: uid("ft"), title: "Sentidos Aguçados", origin: "Linhagem", desc: "Visão no escuro 18m e vantagem contra efeitos de sono mágico." },
+            { id: uid("ft"), title: "Canalização Marcial", origin: "Classe", desc: "Pode gastar 2 de Mana para adicionar 1d6 de dano elemental a um ataque." }
+          ],
+          notesJournal: "Bem-vindo ao Fichário Universal! Clique em qualquer campo, botão '+' ou seletor para personalizar esta ficha para qualquer sistema.",
+          loreBlocks: [
+            { id: uid("lr"), title: "Aparência & Vestes", content: "Manto azul-escuro com bordados prateados." },
+            { id: uid("lr"), title: "Personalidade & Vínculos", content: "Curioso por relíquias antigas e protetor dos companheiros." }
+          ]
+        };
+      }
+
+      /* =======================================================================
+         3. ESTADO DO FICHÁRIO & PERSISTÊNCIA SEGURA (SEM ERROS EM IFRAME)
+         ======================================================================= */
+      const STORAGE_KEY = "fichario_universal_rpg_v2";
+      const IDB_NAME = "FicharioUniversalDB_v2";
+      const IDB_STORE = "binderState";
+
+      let binderState = {
+        theme: "arcane",
+        activeSheetId: null,
+        sheets: []
+      };
+
+      let isMemoryOnly = false;
+      let rollMode = "normal";
+      let rollHistory = [];
+      let activeTab = "tab-main";
+      let confirmCallback = null;
+
+      function getActiveSheet() {
+        let s = null;
+        for (let i = 0; i < binderState.sheets.length; i++) {
+          if (binderState.sheets[i].id === binderState.activeSheetId) {
+            s = binderState.sheets[i];
+            break;
+          }
+        }
+        if (!s && binderState.sheets.length > 0) {
+          s = binderState.sheets[0];
+          binderState.activeSheetId = s.id;
+        }
+        return s;
+      }
+
+      function getEffectiveBaseDice(sheet) {
+        if (!sheet) return "1d20";
+        if (sheet.baseDice === "CUSTOM") {
+          return (sheet.customBaseDice || "").trim() || "1d20";
+        }
+        return sheet.baseDice || "1d20";
+      }
+
+      function openIdb() {
+        return new Promise(function (resolve, reject) {
+          try {
+            if (!window.indexedDB) return reject(new Error("No IDB"));
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function () {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      function saveToIndexedDB(data) {
+        return openIdb().then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(IDB_STORE, "readwrite");
+              tx.objectStore(IDB_STORE).put(data, "main");
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            } catch (e) {
+              resolve(false);
+            }
+          });
+        }).catch(function () {
+          return false;
+        });
+      }
+
+      function loadFromIndexedDB() {
+        return openIdb().then(function (db) {
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(IDB_STORE, "readonly");
+              const req = tx.objectStore(IDB_STORE).get("main");
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { resolve(null); };
+            } catch (e) {
+              resolve(null);
+            }
+          });
+        }).catch(function () {
+          return null;
+        });
+      }
+
+      function updateSaveBadge() {
+        const badge = document.getElementById("save-status-badge");
+        if (!badge) return;
+        if (isMemoryOnly) {
+          badge.textContent = "🟠 Sessão Local";
+          badge.style.color = "var(--amber-300)";
+        } else {
+          badge.textContent = "🟢 Salvo";
+          badge.style.color = "var(--emerald-300)";
+        }
+      }
+
+      function persistBinder() {
+        let localOk = false;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(binderState));
+          localOk = true;
+        } catch (e) {
+          localOk = false;
+        }
+        saveToIndexedDB(binderState).then(function (idbOk) {
+          // Sem espaço no localStorage: tira a cópia antiga para a próxima visita ler a do IndexedDB.
+          if (!localOk && idbOk) { try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+          isMemoryOnly = !(localOk || idbOk);
+          updateSaveBadge();
+        });
+      }
+
+      // [campos de texto, campos numéricos] de cada lista da ficha
+      const SHEET_LISTS = {
+        metaFields: [["key", "value"], []], statBoxes: [["name", "value", "rollFormula"], []],
+        resources: [["name", "color"], ["current", "max", "temp"]], pips: [["name"], ["total", "used"]],
+        attributes: [["name", "calcMode"], ["value", "manualMod"]], skills: [["name", "attrId"], ["mult", "flat"]],
+        actions: [["name", "tag", "attrId", "damage", "cost", "desc"], ["hitBonus"]], currencies: [["name"], ["amount"]],
+        inventory: [["name", "category", "desc"], ["qty", "weight"]], features: [["title", "origin", "desc"], []],
+        loreBlocks: [["title", "content"], []]
+      };
+      const isObject = function (v) { return Boolean(v) && typeof v === "object" && !Array.isArray(v); };
+      const text = function (v) { return v === null || v === undefined || typeof v === "object" ? "" : String(v); };
+
+      // Devolve a ficha completa e com os tipos certos, ou null se não for uma ficha.
+      function normalizeSheet(raw) {
+        if (!isObject(raw) || !Object.keys(SHEET_LISTS).some(function (k) { return Array.isArray(raw[k]); })) return null;
+        const sheet = Object.assign({}, raw);
+        sheet.id = text(raw.id) || uid("sheet");
+        ["name", "subtitle", "system", "customBaseDice", "notesJournal", "weightAttrId"].forEach(function (k) { sheet[k] = text(raw[k]); });
+        sheet.name = sheet.name || "Ficha Importada";
+        sheet.baseDice = text(raw.baseDice) || "1d20";
+        sheet.globalCalcMode = text(raw.globalCalcMode) || "d20";
+        sheet.profBonus = Number(raw.profBonus) || 0;
+        sheet.maxWeight = Number(raw.maxWeight) || 100;
+        Object.keys(SHEET_LISTS).forEach(function (key) {
+          sheet[key] = (Array.isArray(raw[key]) ? raw[key] : []).filter(isObject).map(function (item) {
+            const copy = Object.assign({}, item);
+            copy.id = text(item.id) || uid("x");
+            SHEET_LISTS[key][0].forEach(function (f) { copy[f] = text(item[f]); });
+            SHEET_LISTS[key][1].forEach(function (f) { copy[f] = Number(item[f]) || 0; });
+            return copy;
+          });
+        });
+        sheet.hidden = (Array.isArray(raw.hidden) ? raw.hidden : []).map(text);
+        sheet.labels = {};
+        if (isObject(raw.labels)) Object.keys(raw.labels).forEach(function (k) { sheet.labels[k] = text(raw.labels[k]); });
+        sheet.resources.forEach(function (r) {
+          r.max = Math.max(1, r.max);
+          r.current = Math.min(r.max, Math.max(0, r.current));
+        });
+        return sheet;
+      }
+
+      // Aceita uma ficha ou um arquivo com todas as fichas.
+      function importSheets(raw) {
+        const list = isObject(raw) && Array.isArray(raw.sheets) ? raw.sheets : [raw];
+        const sheets = list.map(normalizeSheet).filter(Boolean);
+        if (!sheets.length) throw new Error("Não é uma ficha");
+        sheets.forEach(function (sheet) { sheet.id = uid("sheet"); binderState.sheets.push(sheet); });
+        binderState.activeSheetId = sheets[0].id;
+        const incoming = normalizeTemplates(raw.templates);
+        const names = incoming.map(function (t) { return t.name; });
+        binderState.templates = (binderState.templates || []).filter(function (t) { return names.indexOf(t.name) === -1; }).concat(incoming);
+        persistBinder();
+        renderAll();
+        showToast(sheets.length === 1 ? '⬆️ Ficha "' + sheets[0].name + '" importada!' : "⬆️ " + sheets.length + " fichas importadas!");
+      }
+
+      function initBinder() {
+        let loaded = null;
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) {
+          loaded = null;
+        }
+
+        const finishInit = function (data) {
+          const saved = data && Array.isArray(data.sheets) ? data.sheets.map(normalizeSheet).filter(Boolean) : [];
+          if (saved.length > 0) {
+            binderState = data;
+            binderState.sheets = saved;
+            binderState.templates = normalizeTemplates(data.templates);
+          } else {
+            const initial = createTemplateSheet("fantasy_d20");
+            binderState = {
+              theme: "arcane",
+              activeSheetId: initial.id,
+              sheets: [initial]
+            };
+          }
+          applyTheme(binderState.theme || "arcane");
+          persistBinder();
+          renderAll();
+        };
+
+        if (loaded) {
+          finishInit(loaded);
+        } else {
+          loadFromIndexedDB().then(finishInit);
+        }
+      }
+
+      function applyTheme(themeName) {
+        binderState.theme = themeName;
+        document.body.setAttribute("data-theme", themeName);
+        const sel = document.getElementById("theme-selector");
+        if (sel) sel.value = themeName;
+      }
+
+      /* =======================================================================
+         4. CÁLCULO DE ATRIBUTOS & SISTEMA DE ROLAGEM
+         ======================================================================= */
+      function computeAttributeModifier(attr) {
+        const val = Number(attr.value) || 0;
+        const mode = attr.calcMode || "d20";
+        if (mode === "d20") return Math.floor((val - 10) / 2);
+        if (mode === "direct") return val;
+        if (mode === "manual") return Number(attr.manualMod) || 0;
+        if (mode === "under") return val;
+        return 0;
+      }
+
+      function formatSigned(n) {
+        const num = Number(n) || 0;
+        return num >= 0 ? "+" + num : String(num);
+      }
+
+      function openDiceTray() {
+        const wrapper = document.getElementById("dice-tray-wrapper");
+        const body = document.getElementById("dice-tray-body");
+        const chev = document.getElementById("dice-tray-chevron");
+        if (body) body.classList.remove("collapsed");
+        if (wrapper) wrapper.classList.remove("is-collapsed");
+        if (chev) chev.textContent = "▼ Minimizar";
+      }
+
+      function collapseDiceTray() {
+        const wrapper = document.getElementById("dice-tray-wrapper");
+        const body = document.getElementById("dice-tray-body");
+        const chev = document.getElementById("dice-tray-chevron");
+        if (body) body.classList.add("collapsed");
+        if (wrapper) wrapper.classList.add("is-collapsed");
+        if (chev) chev.textContent = "▲ Abrir";
+      }
+
+      function performRoll(opts) {
+        const sheet = getActiveSheet();
+        const baseExpr = opts.formula || getEffectiveBaseDice(sheet);
+        const isRollUnder = opts.targetUnder !== null && opts.targetUnder !== undefined;
+
+        const r1 = evaluateDiceExpression(baseExpr);
+        let chosen = r1;
+        let modeTag = "";
+
+        if (rollMode !== "normal") {
+          const r2 = evaluateDiceExpression(baseExpr);
+          if (rollMode === "adv") {
+            chosen = isRollUnder ? (r1.total <= r2.total ? r1 : r2) : (r1.total >= r2.total ? r1 : r2);
+            modeTag = " [Vantagem: " + r1.total + " vs " + r2.total + "]";
+          } else {
+            chosen = isRollUnder ? (r1.total >= r2.total ? r1 : r2) : (r1.total <= r2.total ? r1 : r2);
+            modeTag = " [Desvantagem: " + r1.total + " vs " + r2.total + "]";
+          }
+        }
+
+        let statusText = "";
+        if (isRollUnder) {
+          const ok = chosen.total <= opts.targetUnder;
+          statusText = ok ? " ✅ SUCESSO (≤ " + opts.targetUnder + ")" : " ❌ FALHA (≤ " + opts.targetUnder + ")";
+        }
+
+        const displayTotal = isRollUnder ? (chosen.total + " / " + opts.targetUnder) : String(chosen.total);
+        const detailText = chosen.breakdown + modeTag + statusText;
+
+        document.getElementById("roll-result-label").textContent = opts.label;
+        document.getElementById("roll-result-total").textContent = displayTotal;
+        document.getElementById("roll-result-detail").textContent = detailText;
+
+        openDiceTray();
+
+        rollHistory.unshift({
+          label: opts.label,
+          total: displayTotal,
+          detail: detailText
+        });
+        if (rollHistory.length > 20) rollHistory.pop();
+        renderRollHistory();
+      }
+
+      function renderRollHistory() {
+        document.getElementById("history-count").textContent = String(rollHistory.length);
+        const list = document.getElementById("roll-history-list");
+        if (!list) return;
+        if (rollHistory.length === 0) {
+          list.innerHTML = '<div class="muted-hint" style="text-align:center;">Nenhuma rolagem ainda.</div>';
+          return;
+        }
+        list.innerHTML = rollHistory.map(function (h) {
+          return (
+            '<div class="history-item">' +
+              '<div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+                '<strong style="color:var(--accent-light);">' + escapeHtml(h.label) + '</strong>' +
+                '<div style="font-size:0.68rem; color:var(--text-muted);">' + escapeHtml(h.detail) + '</div>' +
+              '</div>' +
+              '<span class="mono" style="font-weight:800; color:var(--text-main);">' + escapeHtml(h.total) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      /* =======================================================================
+         5. RENDERIZAÇÃO DOS BLOCOS DA FICHA
+         ======================================================================= */
+      // chave: [título, partes que somem junto]
+      function sections() {
+        const byId = function (id) { return document.getElementById(id); };
+        const whole = function (id) { const c = byId(id).closest(".section-card"); return [c.querySelector(".section-title"), [c]]; };
+        const part = function (header, ids) { return [header.querySelector(".section-title"), [header].concat(ids.map(byId))]; };
+        const map = {};
+        document.querySelectorAll(".tab-btn").forEach(function (b) { map[b.getAttribute("data-tab")] = [b, [b]]; });
+        map.stats = whole("stat-boxes-container");
+        map.res = whole("resources-container");
+        map.pips = whole("pips-container");
+        map.attrs = whole("attributes-container");
+        map.skills = whole("skills-container");
+        map.actions = whole("actions-container");
+        map.coins = part(byId("currencies-container").previousElementSibling, ["currencies-container"]);
+        map.items = part(byId("encumbrance-bar-wrap").previousElementSibling, ["encumbrance-bar-wrap", "inventory-container"]);
+        map.feats = whole("features-container");
+        map.diary = part(byId("journal-notes-area").previousElementSibling, ["journal-notes-area"]);
+        map.lore = part(byId("lore-blocks-container").previousElementSibling, ["lore-blocks-container"]);
+        return map;
+      }
+      const DEFAULT_LABELS = {};
+
+      function applySections(sheet) {
+        const map = sections();
+        const hidden = sheet.hidden || [];
+        Object.keys(map).forEach(function (key) {
+          const title = map[key][0];
+          if (DEFAULT_LABELS[key] === undefined) DEFAULT_LABELS[key] = title.textContent.trim();
+          title.textContent = (sheet.labels || {})[key] || DEFAULT_LABELS[key];
+          map[key][1].forEach(function (el) { el.classList.toggle("sec-hidden", hidden.indexOf(key) !== -1); });
+        });
+        const active = document.querySelector(".tab-btn.active");
+        const first = document.querySelector(".tab-btn:not(.sec-hidden)");
+        if (active.classList.contains("sec-hidden") && first) first.click();
+        document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.toggle("sec-hidden", !first); });
+      }
+
+      function renderSectionsEditor(sheet) {
+        document.getElementById("sections-list").innerHTML = Object.keys(sections()).map(function (key) {
+          const shown = (sheet.hidden || []).indexOf(key) === -1;
+          return '<div data-sec="' + key + '" style="display:flex; gap:8px; align-items:center;">' +
+            '<input type="checkbox" data-change="sec-shown"' + (shown ? " checked" : "") + ' style="width:20px; height:20px; flex:none;" aria-label="Mostrar" />' +
+            '<input type="text" data-input="sec-label" value="' + escapeHtml((sheet.labels || {})[key] || "") + '" placeholder="' + escapeHtml(DEFAULT_LABELS[key]) + '" />' +
+          '</div>';
+        }).join("");
+      }
+
+      function renderTemplates() {
+        document.getElementById("own-templates").innerHTML = (binderState.templates || []).map(function (t, i) {
+          return '<div style="display:flex; gap:6px;">' +
+            '<button type="button" class="btn" style="flex:1;" data-action="use-template" data-idx="' + i + '">⭐ ' + escapeHtml(t.name) + '</button>' +
+            '<button type="button" class="btn btn-danger" data-action="del-template" data-idx="' + i + '" title="Apagar modelo">✕</button>' +
+          '</div>';
+        }).join("");
+      }
+
+      // Um modelo guarda a estrutura e os valores, mas não o nome nem as anotações do personagem.
+      function toTemplate(sheet) {
+        const copy = JSON.parse(JSON.stringify(sheet));
+        copy.name = "Novo Personagem";
+        copy.notesJournal = "";
+        copy.loreBlocks.forEach(function (b) { b.content = ""; });
+        copy.resources.forEach(function (r) { r.current = r.max; r.temp = 0; });
+        copy.pips.forEach(function (p) { p.used = 0; });
+        return { name: sheet.system || sheet.name || "Meu modelo", sheet: copy };
+      }
+
+      function normalizeTemplates(list) {
+        return (Array.isArray(list) ? list : []).map(function (t) {
+          const sheet = isObject(t) && normalizeSheet(t.sheet);
+          return sheet ? { name: text(t.name) || "Meu modelo", sheet: sheet } : null;
+        }).filter(Boolean);
+      }
+
+      function renderAll() {
+        const sheet = getActiveSheet();
+        if (!sheet) return;
+        renderSheetSelector();
+        renderHeader(sheet);
+        renderStatBoxes(sheet);
+        renderResources(sheet);
+        renderPips(sheet);
+        renderAttributes(sheet);
+        renderSkills(sheet);
+        renderActions(sheet);
+        renderInventory(sheet);
+        renderFeatures(sheet);
+        renderNotes(sheet);
+        applySections(sheet);
+      }
+
+      function renderSheetSelector() {
+        const sel = document.getElementById("sheet-selector");
+        if (!sel) return;
+        sel.innerHTML = binderState.sheets.map(function (s) {
+          const selected = s.id === binderState.activeSheetId ? " selected" : "";
+          return '<option value="' + escapeHtml(s.id) + '"' + selected + '>' + escapeHtml(s.name || "Sem Nome") + ' (' + escapeHtml(s.system || "RPG") + ')</option>';
+        }).join("");
+      }
+
+      function renderHeader(sheet) {
+        document.getElementById("char-name").value = sheet.name || "";
+        document.getElementById("char-subtitle").value = sheet.subtitle || "";
+        document.getElementById("char-system").value = sheet.system || "";
+        const baseSel = document.getElementById("base-dice-select");
+        const customInput = document.getElementById("base-dice-custom");
+        baseSel.value = sheet.baseDice || "1d20";
+        customInput.value = sheet.customBaseDice || "2d10";
+        customInput.style.display = sheet.baseDice === "CUSTOM" ? "block" : "none";
+
+        const container = document.getElementById("dynamic-meta-container");
+        container.innerHTML = (sheet.metaFields || []).map(function (m) {
+          return (
+            '<div class="meta-item" data-meta-id="' + escapeHtml(m.id) + '">' +
+              '<div class="meta-item-head">' +
+                '<input type="text" class="meta-key-input" data-input="meta-key" value="' + escapeHtml(m.key) + '" placeholder="Rótulo" />' +
+                '<button type="button" class="btn btn-xs btn-danger" style="padding:2px 6px; min-height:24px;" data-action="del-meta" title="Remover">✕</button>' +
+              '</div>' +
+              '<input type="text" class="meta-val-input" data-input="meta-val" value="' + escapeHtml(m.value) + '" placeholder="Valor..." />' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderStatBoxes(sheet) {
+        const container = document.getElementById("stat-boxes-container");
+        container.innerHTML = (sheet.statBoxes || []).map(function (st) {
+          const hasFormula = Boolean((st.rollFormula || "").trim());
+          return (
+            '<div class="stat-box" data-stat-id="' + escapeHtml(st.id) + '">' +
+              '<div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:2px;">' +
+                '<input type="text" class="stat-box-name" data-input="stat-name" value="' + escapeHtml(st.name) + '" placeholder="Nome" />' +
+                '<button type="button" class="btn btn-xs btn-danger" style="padding:1px 5px; min-height:24px;" data-action="del-stat" title="Remover">✕</button>' +
+              '</div>' +
+              '<input type="text" class="stat-box-val" data-input="stat-val" value="' + escapeHtml(st.value) + '" placeholder="0" />' +
+              '<div style="width:100%; display:flex; gap:4px; align-items:center;">' +
+                '<input type="text" class="mono" style="font-size:0.72rem; padding:3px 5px; text-align:center;" data-input="stat-formula" value="' + escapeHtml(st.rollFormula || "") + '" placeholder="Fórmula (ex: 1d20+3)" />' +
+                (hasFormula ? '<button type="button" class="roll-btn" style="padding:3px 8px; min-height:28px; font-size:0.74rem;" data-action="roll-stat">🎲</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderResources(sheet) {
+        const container = document.getElementById("resources-container");
+        container.innerHTML = (sheet.resources || []).map(function (res) {
+          const maxVal = Math.max(1, Number(res.max) || 1);
+          const curVal = Math.max(0, Number(res.current) || 0);
+          const tempVal = Math.max(0, Number(res.temp) || 0);
+          const pct = Math.min(100, Math.round((curVal / maxVal) * 100));
+          return (
+            '<div class="resource-item" data-res-id="' + escapeHtml(res.id) + '">' +
+              '<div class="resource-top">' +
+                '<div style="display:flex; align-items:center; gap:6px; flex:1 1 130px;">' +
+                  '<input type="color" data-input="res-color" value="' + escapeHtml(res.color || "#10b981") + '" style="width:26px; height:26px; padding:0; border:none; background:none; cursor:pointer;" title="Cor da barra" />' +
+                  '<input type="text" data-input="res-name" value="' + escapeHtml(res.name) + '" style="font-weight:700; padding:4px 6px;" />' +
+                '</div>' +
+                '<div class="resource-controls">' +
+                  '<button type="button" class="btn btn-xs" data-action="res-step" data-delta="-5">-5</button>' +
+                  '<button type="button" class="btn btn-xs" data-action="res-step" data-delta="-1">-1</button>' +
+                  '<input type="number" data-input="res-cur" value="' + curVal + '" title="Atual" />' +
+                  '<span class="muted-hint">/</span>' +
+                  '<input type="number" data-input="res-max" value="' + maxVal + '" title="Máximo" />' +
+                  '<button type="button" class="btn btn-xs" data-action="res-step" data-delta="1">+1</button>' +
+                  '<button type="button" class="btn btn-xs" data-action="res-step" data-delta="5">+5</button>' +
+                  '<input type="number" data-input="res-temp" value="' + tempVal + '" title="Temporário / Escudo" style="width:48px; border-color:var(--sky-500);" />' +
+                  '<button type="button" class="btn btn-xs btn-danger" data-action="del-res" title="Remover barra">✕</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="progress-track">' +
+                '<div class="progress-fill" style="width:' + pct + '%; background:' + escapeHtml(res.color || "#10b981") + ';"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderPips(sheet) {
+        const container = document.getElementById("pips-container");
+        container.innerHTML = (sheet.pips || []).map(function (pip) {
+          const total = Math.min(100, Math.max(1, Number(pip.total) || 3));
+          const used = Math.min(total, Math.max(0, Number(pip.used) || 0));
+          let dotsHtml = "";
+          for (let i = 0; i < total; i++) {
+            const activeCls = i < used ? " active" : "";
+            dotsHtml += '<button type="button" class="pip-dot' + activeCls + '" data-action="toggle-pip" data-idx="' + i + '" title="Marcar / Desmarcar"></button>';
+          }
+          return (
+            '<div class="pip-item" data-pip-id="' + escapeHtml(pip.id) + '">' +
+              '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">' +
+                '<input type="text" data-input="pip-name" value="' + escapeHtml(pip.name) + '" style="font-weight:700; font-size:0.82rem; padding:4px 6px;" />' +
+                '<div style="display:flex; align-items:center; gap:4px;">' +
+                  '<input type="number" min="1" max="100" data-input="pip-total" value="' + total + '" style="width:46px; padding:3px; text-align:center;" class="mono" title="Total de pontos (1-100)" />' +
+                  '<button type="button" class="btn btn-xs" data-action="reset-pip" title="Zerar">↺</button>' +
+                  '<button type="button" class="btn btn-xs btn-danger" data-action="del-pip" title="Remover">✕</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pip-dots">' + dotsHtml + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderAttributes(sheet) {
+        document.getElementById("global-calc-mode").value = sheet.globalCalcMode || "d20";
+        const container = document.getElementById("attributes-container");
+        container.innerHTML = (sheet.attributes || []).map(function (attr, idx) {
+          const mod = computeAttributeModifier(attr);
+          const isUnder = attr.calcMode === "under";
+          const badgeText = isUnder ? ("≤ " + mod) : formatSigned(mod);
+
+          return (
+            '<div class="attr-card" data-attr-id="' + escapeHtml(attr.id) + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">' +
+                '<input type="text" data-input="attr-name" value="' + escapeHtml(attr.name) + '" style="font-weight:700; font-size:0.82rem; padding:4px 5px;" placeholder="Atributo" />' +
+                '<div style="display:flex; gap:2px;">' +
+                  '<button type="button" class="btn btn-xs" data-action="move-attr-up" ' + (idx === 0 ? "disabled" : "") + ' title="Mover acima">↑</button>' +
+                  '<button type="button" class="btn btn-xs btn-danger" data-action="del-attr" title="Excluir">✕</button>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                '<input type="number" data-input="attr-val" value="' + (Number(attr.value) || 0) + '" class="mono" style="font-size:1.1rem; font-weight:800; text-align:center;" />' +
+                '<button type="button" class="roll-btn" style="flex:1; padding:7px 6px;" data-action="roll-attr">🎲 ' + escapeHtml(badgeText) + '</button>' +
+              '</div>' +
+              '<div style="display:flex; gap:4px; align-items:center;">' +
+                '<select data-change="attr-mode" style="font-size:0.74rem; padding:4px;">' +
+                  '<option value="d20"' + (attr.calcMode === "d20" ? " selected" : "") + '>(Val-10)/2</option>' +
+                  '<option value="direct"' + (attr.calcMode === "direct" ? " selected" : "") + '>+Valor Direto</option>' +
+                  '<option value="under"' + (attr.calcMode === "under" ? " selected" : "") + '>Alvo ≤ Val</option>' +
+                  '<option value="manual"' + (attr.calcMode === "manual" ? " selected" : "") + '>Manual</option>' +
+                '</select>' +
+                (attr.calcMode === "manual" ? '<input type="number" data-input="attr-manual" value="' + (Number(attr.manualMod) || 0) + '" style="width:52px; padding:3px; text-align:center;" class="mono" title="Modificador manual" />' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function getSkillTotal(sheet, skill) {
+        let attr = null;
+        for (let i = 0; i < (sheet.attributes || []).length; i++) {
+          if (sheet.attributes[i].id === skill.attrId) {
+            attr = sheet.attributes[i];
+            break;
+          }
+        }
+        const attrMod = attr ? computeAttributeModifier(attr) : 0;
+        const prof = Number(sheet.profBonus) || 0;
+        const mult = Number(skill.mult) || 0;
+        const flat = Number(skill.flat) || 0;
+        return {
+          total: attrMod + (prof * mult) + flat,
+          isUnder: attr ? attr.calcMode === "under" : (getEffectiveBaseDice(sheet) === "1d100")
+        };
+      }
+
+      function renderSkills(sheet) {
+        document.getElementById("prof-bonus-input").value = Number(sheet.profBonus) || 0;
+        const container = document.getElementById("skills-container");
+
+        container.innerHTML = (sheet.skills || []).map(function (sk) {
+          const calc = getSkillTotal(sheet, sk);
+          const btnLabel = calc.isUnder ? ("≤ " + calc.total) : formatSigned(calc.total);
+          let attrOptions = '<option value="">Sem Atributo</option>';
+          (sheet.attributes || []).forEach(function (a) {
+            const sel = a.id === sk.attrId ? " selected" : "";
+            attrOptions += '<option value="' + escapeHtml(a.id) + '"' + sel + '>' + escapeHtml(a.name) + '</option>';
+          });
+
+          return (
+            '<div class="skill-row" data-skill-id="' + escapeHtml(sk.id) + '">' +
+              '<input type="text" data-input="skill-name" value="' + escapeHtml(sk.name) + '" placeholder="Nome da Perícia" />' +
+              '<select data-change="skill-attr">' + attrOptions + '</select>' +
+              '<div style="display:flex; gap:4px; align-items:center;">' +
+                '<input type="number" step="any" data-input="skill-mult" value="' + (Number(sk.mult) || 0) + '" style="width:52px; text-align:center;" class="mono" title="Vezes o Bônus Base" /><span class="muted-hint">×</span>' +
+                '<input type="number" data-input="skill-flat" value="' + (Number(sk.flat) || 0) + '" style="width:52px; text-align:center;" class="mono" title="Ajuste extra" />' +
+              '</div>' +
+              '<button type="button" class="roll-btn" style="padding:5px 10px;" data-action="roll-skill">🎲 ' + escapeHtml(btnLabel) + '</button>' +
+              '<button type="button" class="btn btn-xs btn-danger" data-action="del-skill">✕</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderActions(sheet) {
+        const search = (document.getElementById("action-search").value || "").toLowerCase();
+        const tagFilter = document.getElementById("action-tag-filter").value;
+
+        const tagsMap = {};
+        (sheet.actions || []).forEach(function (a) {
+          if (a.tag) tagsMap[a.tag] = true;
+        });
+        const tags = Object.keys(tagsMap);
+        const filterEl = document.getElementById("action-tag-filter");
+        filterEl.innerHTML = '<option value="ALL">Todas Categorias</option>' +
+          tags.map(function (t) {
+            return '<option value="' + escapeHtml(t) + '"' + (t === tagFilter ? " selected" : "") + '>' + escapeHtml(t) + '</option>';
+          }).join("");
+
+        const filtered = (sheet.actions || []).filter(function (act) {
+          const matchTag = tagFilter === "ALL" || act.tag === tagFilter;
+          const matchText = !search ||
+            (act.name || "").toLowerCase().indexOf(search) !== -1 ||
+            (act.desc || "").toLowerCase().indexOf(search) !== -1 ||
+            (act.tag || "").toLowerCase().indexOf(search) !== -1;
+          return matchTag && matchText;
+        });
+
+        const container = document.getElementById("actions-container");
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="muted-hint" style="grid-column:1/-1; text-align:center; padding:18px;">Nenhuma ação ou poder cadastrado. Toque em "+ Nova Ação" para criar.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (act) {
+          let attr = null;
+          for (let i = 0; i < (sheet.attributes || []).length; i++) {
+            if (sheet.attributes[i].id === act.attrId) {
+              attr = sheet.attributes[i];
+              break;
+            }
+          }
+          const attrMod = attr ? computeAttributeModifier(attr) : 0;
+          const prof = act.useProf ? (Number(sheet.profBonus) || 0) : 0;
+          const hitBonus = attrMod + prof + (Number(act.hitBonus) || 0);
+          const isUnder = attr && attr.calcMode === "under";
+          const hitLabel = isUnder ? ("Alvo ≤ " + hitBonus) : formatSigned(hitBonus);
+
+          return (
+            '<div class="action-card' + (act.equipped ? " equipped" : "") + '" data-action-id="' + escapeHtml(act.id) + '">' +
+              '<div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:6px;">' +
+                  '<div>' +
+                    '<strong style="font-size:0.96rem; color:var(--accent-light);">' + escapeHtml(act.name) + '</strong>' +
+                    '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:3px;">' +
+                      (act.tag ? '<span class="pill-badge">' + escapeHtml(act.tag) + '</span>' : '') +
+                      (act.cost ? '<span class="muted-hint mono">' + escapeHtml(act.cost) + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex; gap:4px;">' +
+                    '<button type="button" class="btn btn-xs" data-action="equip-act" title="Preparado / Equipado">' + (act.equipped ? "★" : "☆") + '</button>' +
+                    '<button type="button" class="btn btn-xs" data-action="edit-act" title="Editar">✏️</button>' +
+                    '<button type="button" class="btn btn-xs btn-danger" data-action="del-act" title="Excluir">✕</button>' +
+                  '</div>' +
+                '</div>' +
+                '<p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">' + escapeHtml(act.desc || "") + '</p>' +
+              '</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--bg-700);">' +
+                '<button type="button" class="roll-btn" style="flex:1;" data-action="roll-act-hit">🎯 Teste (' + escapeHtml(hitLabel) + ')</button>' +
+                (act.damage ? '<button type="button" class="btn" style="flex:1; justify-content:center; border-color:var(--rose-500); color:var(--rose-300);" data-action="roll-act-dmg">💥 Dano (' + escapeHtml(act.damage) + ')</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderInventory(sheet) {
+        const weightMult = sheet.weightMult === undefined ? 15 : Number(sheet.weightMult) || 0;
+        document.getElementById("weight-mult-input").value = weightMult;
+        document.getElementById("weight-mult-wrap").style.display = sheet.weightAttrId ? "inline" : "none";
+        const curContainer = document.getElementById("currencies-container");
+        curContainer.innerHTML = (sheet.currencies || []).map(function (c) {
+          return (
+            '<div class="currency-box" data-cur-id="' + escapeHtml(c.id) + '">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+                '<input type="text" data-input="cur-name" value="' + escapeHtml(c.name) + '" style="font-size:0.76rem; font-weight:700; padding:3px 4px;" />' +
+                '<button type="button" class="btn btn-xs btn-danger" style="padding:1px 5px; min-height:24px;" data-action="del-cur">✕</button>' +
+              '</div>' +
+              '<input type="number" data-input="cur-val" value="' + (Number(c.amount) || 0) + '" class="mono" style="font-weight:800; font-size:1rem;" />' +
+            '</div>'
+          );
+        }).join("");
+
+        const encCheckbox = document.getElementById("toggle-encumbrance");
+        encCheckbox.checked = Boolean(sheet.encumbranceEnabled);
+        document.getElementById("encumbrance-controls").style.display = sheet.encumbranceEnabled ? "flex" : "none";
+        document.getElementById("encumbrance-bar-wrap").style.display = sheet.encumbranceEnabled ? "block" : "none";
+
+        const weightAttrSel = document.getElementById("weight-attr-select");
+        weightAttrSel.innerHTML = '<option value="">Limite Manual</option>' + (sheet.attributes || []).map(function (a) {
+          const sel = a.id === sheet.weightAttrId ? " selected" : "";
+          return '<option value="' + escapeHtml(a.id) + '"' + sel + '>' + escapeHtml(a.name) + '</option>';
+        }).join("");
+
+        let maxW = Number(sheet.maxWeight) || 100;
+        if (sheet.weightAttrId) {
+          for (let i = 0; i < (sheet.attributes || []).length; i++) {
+            if (sheet.attributes[i].id === sheet.weightAttrId) {
+              maxW = (Number(sheet.attributes[i].value) || 0) * weightMult;
+              break;
+            }
+          }
+        }
+        document.getElementById("max-weight-input").value = maxW;
+        document.getElementById("max-weight-input").disabled = Boolean(sheet.weightAttrId);
+
+        let totalW = 0;
+        (sheet.inventory || []).forEach(function (it) {
+          totalW += (Number(it.qty) || 0) * (Number(it.weight) || 0);
+        });
+        const pct = Math.min(100, maxW > 0 ? Math.round((totalW / maxW) * 100) : 0);
+        document.getElementById("weight-summary-text").textContent = totalW.toFixed(1) + " / " + maxW;
+        const fill = document.getElementById("weight-progress-fill");
+        fill.style.width = pct + "%";
+        fill.style.background = totalW > maxW ? "var(--rose-500)" : "var(--accent-main)";
+
+        const invContainer = document.getElementById("inventory-container");
+        if (!sheet.inventory || sheet.inventory.length === 0) {
+          invContainer.innerHTML = '<div class="muted-hint" style="text-align:center; padding:16px;">Mochila vazia. Toque em "+ Novo Item" para adicionar equipamentos.</div>';
+          return;
+        }
+
+        invContainer.innerHTML = sheet.inventory.map(function (it) {
+          return (
+            '<div class="inventory-row" data-item-id="' + escapeHtml(it.id) + '">' +
+              '<input type="checkbox" data-change="item-equip" ' + (it.equipped ? "checked" : "") + ' title="Equipado" style="width:18px; height:18px;" />' +
+              '<div>' +
+                '<input type="text" data-input="item-name" value="' + escapeHtml(it.name) + '" placeholder="Nome do item" style="font-weight:700; margin-bottom:3px;" />' +
+                '<input type="text" data-input="item-desc" value="' + escapeHtml(it.desc || "") + '" placeholder="Notas / propriedades..." style="font-size:0.78rem;" />' +
+              '</div>' +
+              '<input type="text" data-input="item-cat" value="' + escapeHtml(it.category || "") + '" placeholder="Categoria" />' +
+              '<div style="display:flex; align-items:center; gap:4px;">' +
+                '<button type="button" class="btn btn-xs" data-action="item-qty" data-delta="-1">-</button>' +
+                '<span class="mono" style="min-width:24px; text-align:center; font-weight:700;">' + (Number(it.qty) || 0) + '</span>' +
+                '<button type="button" class="btn btn-xs" data-action="item-qty" data-delta="1">+</button>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:3px;" title="Peso unitário">' +
+                '<input type="number" step="0.1" data-input="item-weight" value="' + (Number(it.weight) || 0) + '" style="width:58px; text-align:center;" class="mono" />' +
+                '<span class="muted-hint" style="font-size:0.72rem;">un.</span>' +
+              '</div>' +
+              '<button type="button" class="btn btn-xs btn-danger" data-action="del-item">✕</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderFeatures(sheet) {
+        const container = document.getElementById("features-container");
+        if (!sheet.features || sheet.features.length === 0) {
+          container.innerHTML = '<div class="muted-hint" style="grid-column:1/-1; text-align:center; padding:18px;">Nenhum talento ou regra própria cadastrado.</div>';
+          return;
+        }
+        container.innerHTML = sheet.features.map(function (ft) {
+          return (
+            '<div class="feature-card" data-feat-id="' + escapeHtml(ft.id) + '">' +
+              '<div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">' +
+                '<input type="text" data-input="feat-title" value="' + escapeHtml(ft.title) + '" placeholder="Título do Talento / Traço" style="font-weight:700; color:var(--accent-light);" />' +
+                '<input type="text" data-input="feat-origin" value="' + escapeHtml(ft.origin || "") + '" placeholder="Origem" style="width:115px; font-size:0.76rem;" />' +
+                '<button type="button" class="btn btn-xs btn-danger" data-action="del-feat">✕</button>' +
+              '</div>' +
+              '<textarea data-input="feat-desc" rows="3" placeholder="Descrição detalhada...">' + escapeHtml(ft.desc || "") + '</textarea>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderNotes(sheet) {
+        document.getElementById("journal-notes-area").value = sheet.notesJournal || "";
+        const loreContainer = document.getElementById("lore-blocks-container");
+        loreContainer.innerHTML = (sheet.loreBlocks || []).map(function (lb) {
+          return (
+            '<div class="arcane-card" style="padding:10px;" data-lore-id="' + escapeHtml(lb.id) + '">' +
+              '<div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">' +
+                '<input type="text" data-input="lore-title" value="' + escapeHtml(lb.title) + '" placeholder="Título do Bloco" style="font-weight:700; color:var(--accent-light);" />' +
+                '<button type="button" class="btn btn-xs btn-danger" data-action="del-lore">✕</button>' +
+              '</div>' +
+              '<textarea data-input="lore-content" rows="4" placeholder="Escreva aqui...">' + escapeHtml(lb.content || "") + '</textarea>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      /* =======================================================================
+         6. MODAIS & TUTORIAL
+         ======================================================================= */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function askConfirmation(title, message, onConfirm) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        confirmCallback = onConfirm;
+        openModal("modal-confirm");
+      }
+
+      function openActionEditor(act) {
+        const s = getActiveSheet();
+        const sel = document.getElementById("act-attr");
+        sel.innerHTML = '<option value="">Nenhum (+0)</option>' + (s.attributes || []).map(function (a) {
+          return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.name) + '</option>';
+        }).join("");
+
+        document.getElementById("action-modal-title").textContent = act ? "✏️ Editar Ação / Poder" : "⚔️ Nova Ação / Poder";
+        document.getElementById("act-edit-id").value = act ? act.id : "";
+        document.getElementById("act-name").value = act ? act.name : "";
+        document.getElementById("act-tag").value = act ? act.tag : "Arma";
+        document.getElementById("act-attr").value = act ? (act.attrId || "") : (s.attributes[0] ? s.attributes[0].id : "");
+        document.getElementById("act-hit-bonus").value = act ? (act.hitBonus || 0) : 0;
+        document.getElementById("act-use-prof").value = act ? (act.useProf ? "1" : "0") : "1";
+        document.getElementById("act-damage").value = act ? (act.damage || "") : "1d8+2";
+        document.getElementById("act-cost").value = act ? (act.cost || "") : "";
+        document.getElementById("act-desc").value = act ? (act.desc || "") : "";
+        openModal("modal-action-editor");
+      }
+
+      const TUTORIAL_STEPS = [
+        {
+          title: "1. Fichário Multi-Personagem & Modelos",
+          body: "Na barra superior (ou no botão '☰ Menu' no celular), você alterna entre várias fichas, cria novas a partir de modelos prontos (100% Em Branco, Fantasia d20, Cyberpunk d10 ou Investigação d100), duplica fichas como molde e importa/exporta arquivos JSON."
+        },
+        {
+          title: "2. Cabeçalho & Campos Dinâmicos",
+          body: "Defina o Dado Base de Teste (1d20, 1d10, 2d6, 3d6, 1d100, 1d6 ou fórmula customizada). Nos metadados abaixo do nome, edite tanto o rótulo (ex.: 'Classe', 'Clã', 'Patente') quanto o valor, ou adicione novos campos com '+ Campo'."
+        },
+        {
+          title: "3. Estatísticas, Barras Vitais & Bolinhas",
+          body: "Adicione caixas de estatísticas rápidas com fórmulas opcionais de rolagem, barras vitais coloridas com botões rápidos (-5, -1, +1, +5) e trilhas de marcadores clicáveis (1 a 100 pontos)."
+        },
+        {
+          title: "4. Atributos, Perícias & Bandeja de Dados",
+          body: "Escolha como cada atributo calcula o bônus ((Val-10)/2, +Valor Direto, Alvo Roll-Under ≤ Val ou Manual). Clique em qualquer atributo, perícia ou ação para rolar automaticamente na Bandeja Flutuante com suporte a Vantagem/Desvantagem!"
+        }
+      ];
+      let tutorialStep = 0;
+
+      function renderTutorial() {
+        const step = TUTORIAL_STEPS[tutorialStep];
+        document.getElementById("tut-step-title").textContent = step.title;
+        document.getElementById("tut-step-body").textContent = step.body;
+        document.getElementById("tut-step-counter").textContent = "Passo " + (tutorialStep + 1) + " de " + TUTORIAL_STEPS.length;
+        document.getElementById("btn-tut-prev").disabled = tutorialStep === 0;
+        document.getElementById("btn-tut-next").textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? "Concluir ✓" : "Próximo →";
+      }
+
+      /* =======================================================================
+         7. DELEGAÇÃO GLOBAL DE EVENTOS (CLICK, INPUT, CHANGE, KEYDOWN)
+         ======================================================================= */
+      document.addEventListener("click", function (e) {
+        // Fechar modal se clicar no backdrop escuro
+        if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
+          e.target.classList.remove("open");
+          return;
+        }
+
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+
+        const action = btn.getAttribute("data-action");
+        const sheet = getActiveSheet();
+
+        const DELETABLE = {
+          "del-meta": "este campo", "del-stat": "esta estatística", "del-res": "esta barra", "del-pip": "esta trilha",
+          "del-attr": "este atributo", "del-skill": "esta perícia", "del-act": "esta ação", "del-cur": "esta moeda",
+          "del-template": "este modelo", "del-item": "este item", "del-feat": "este talento", "del-lore": "este bloco"
+        };
+        if (DELETABLE[action] && !btn.dataset.confirmed) {
+          askConfirmation("Apagar", "Deseja apagar " + DELETABLE[action] + "? Não dá para desfazer.", function () {
+            btn.dataset.confirmed = "1";
+            btn.click();
+          });
+          return;
+        }
+
+        switch (action) {
+          case "toggle-mobile-menu": {
+            const tools = document.getElementById("binder-collapsible-tools");
+            const isOpen = tools.classList.toggle("open");
+            btn.textContent = isOpen ? "✕ Fechar" : "☰ Menu";
+            break;
+          }
+          case "open-sections":
+            renderSectionsEditor(sheet);
+            openModal("modal-sections");
+            break;
+          case "save-template": {
+            const tpl = toTemplate(sheet);
+            binderState.templates = (binderState.templates || []).filter(function (t) { return t.name !== tpl.name; }).concat([tpl]);
+            persistBinder(); renderTemplates();
+            showToast('💾 Modelo "' + tpl.name + '" salvo!');
+            break;
+          }
+          case "use-template": {
+            const created = normalizeSheet(JSON.parse(JSON.stringify(binderState.templates[Number(btn.dataset.idx)].sheet)));
+            created.id = uid("sheet");
+            binderState.sheets.push(created);
+            binderState.activeSheetId = created.id;
+            closeModal("modal-new-sheet");
+            persistBinder(); renderAll();
+            break;
+          }
+          case "del-template":
+            binderState.templates.splice(Number(btn.dataset.idx), 1);
+            persistBinder(); renderTemplates();
+            break;
+          case "open-new-sheet":
+            renderTemplates();
+            openModal("modal-new-sheet");
+            break;
+          case "close-modal":
+            closeModal(btn.getAttribute("data-modal"));
+            break;
+          case "create-template": {
+            const tpl = btn.getAttribute("data-template");
+            const created = createTemplateSheet(tpl);
+            binderState.sheets.push(created);
+            binderState.activeSheetId = created.id;
+            closeModal("modal-new-sheet");
+            persistBinder();
+            renderAll();
+            showToast('✨ Ficha "' + created.name + '" criada!');
+            break;
+          }
+          case "duplicate-sheet": {
+            if (!sheet) return;
+            const copy = JSON.parse(JSON.stringify(sheet));
+            copy.id = uid("sheet");
+            copy.name = (sheet.name || "Ficha") + " (Cópia)";
+            binderState.sheets.push(copy);
+            binderState.activeSheetId = copy.id;
+            persistBinder();
+            renderAll();
+            showToast("📑 Ficha duplicada como molde!");
+            break;
+          }
+          case "delete-sheet": {
+            if (!sheet) return;
+            if (binderState.sheets.length <= 1) {
+              showToast("⚠️ Mantenha pelo menos uma ficha no fichário.");
+              return;
+            }
+            askConfirmation("Excluir Ficha", 'Deseja excluir permanentemente "' + sheet.name + '"?', function () {
+              binderState.sheets = binderState.sheets.filter(function (s) { return s.id !== sheet.id; });
+              binderState.activeSheetId = binderState.sheets[0].id;
+              persistBinder();
+              renderAll();
+              showToast("🗑️ Ficha excluída.");
+            });
+            break;
+          }
+          case "reset-sheet": {
+            if (!sheet) return;
+            askConfirmation("Zerar Ficha", 'Substituir "' + sheet.name + '" por uma ficha em branco?', function () {
+              const fresh = createTemplateSheet("blank");
+              fresh.id = sheet.id;
+              const idx = binderState.sheets.findIndex(function (s) { return s.id === sheet.id; });
+              if (idx >= 0) binderState.sheets[idx] = fresh;
+              persistBinder();
+              renderAll();
+              showToast("🧹 Ficha zerada.");
+            });
+            break;
+          }
+          case "export-json": {
+            if (!sheet) return;
+            try {
+              const blob = new Blob([JSON.stringify(sheet, null, 2)], { type: "application/json" });
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = (sheet.name || "ficha").replace(/[^a-z0-9_-]/gi, "_") + ".json";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(a.href);
+              showToast("⬇️ Arquivo JSON baixado!");
+            } catch (err) {
+              document.getElementById("export-json-area").value = JSON.stringify(sheet, null, 2);
+              openModal("modal-export-json");
+            }
+            break;
+          }
+          case "export-all": {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(binderState, null, 2)], { type: "application/json" }));
+            a.download = "fichario_completo.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            showToast("⬇️ Todas as fichas baixadas!");
+            break;
+          }
+          case "open-export-modal": {
+            if (!sheet) return;
+            document.getElementById("export-json-area").value = JSON.stringify(sheet, null, 2);
+            openModal("modal-export-json");
+            break;
+          }
+          case "copy-export-textarea": {
+            const area = document.getElementById("export-json-area");
+            const ok = safeCopyText(area.value, area);
+            showToast(ok ? "📋 JSON copiado para a área de transferência!" : "Selecione o texto acima para copiar.");
+            break;
+          }
+          case "trigger-import-json":
+            document.getElementById("import-json-file").click();
+            break;
+          case "open-paste-modal":
+            document.getElementById("paste-json-area").value = "";
+            openModal("modal-paste-json");
+            break;
+          case "confirm-paste-json": {
+            try {
+              importSheets(JSON.parse(document.getElementById("paste-json-area").value));
+              closeModal("modal-paste-json");
+            } catch (err) {
+              showToast("❌ JSON inválido. Verifique a formatação.");
+            }
+            break;
+          }
+          case "confirm-yes":
+            closeModal("modal-confirm");
+            if (typeof confirmCallback === "function") confirmCallback();
+            break;
+          case "open-tutorial":
+            tutorialStep = 0;
+            renderTutorial();
+            openModal("modal-tutorial");
+            break;
+          case "tut-prev":
+            if (tutorialStep > 0) { tutorialStep--; renderTutorial(); }
+            break;
+          case "tut-next":
+            if (tutorialStep < TUTORIAL_STEPS.length - 1) { tutorialStep++; renderTutorial(); }
+            else closeModal("modal-tutorial");
+            break;
+
+          // Cabeçalho dinâmico
+          case "add-meta":
+            sheet.metaFields.push({ id: uid("m"), key: "Novo Campo", value: "" });
+            persistBinder(); renderHeader(sheet);
+            break;
+          case "del-meta": {
+            const box = btn.closest("[data-meta-id]");
+            if (box) {
+              const mid = box.getAttribute("data-meta-id");
+              sheet.metaFields = sheet.metaFields.filter(function (m) { return m.id !== mid; });
+              persistBinder(); renderHeader(sheet);
+            }
+            break;
+          }
+
+          // Estatísticas rápidas
+          case "add-stat":
+            sheet.statBoxes.push({ id: uid("st"), name: "Stat", value: "0", rollFormula: "" });
+            persistBinder(); renderStatBoxes(sheet);
+            break;
+          case "del-stat": {
+            const box = btn.closest("[data-stat-id]");
+            if (box) {
+              const sid = box.getAttribute("data-stat-id");
+              sheet.statBoxes = sheet.statBoxes.filter(function (x) { return x.id !== sid; });
+              persistBinder(); renderStatBoxes(sheet);
+            }
+            break;
+          }
+          case "roll-stat": {
+            const box = btn.closest("[data-stat-id]");
+            if (box) {
+              const sid = box.getAttribute("data-stat-id");
+              const st = sheet.statBoxes.find(function (x) { return x.id === sid; });
+              if (st && st.rollFormula) performRoll({ label: st.name, formula: st.rollFormula });
+            }
+            break;
+          }
+
+          // Barras de recurso
+          case "add-resource":
+            sheet.resources.push({ id: uid("res"), name: "Novo Recurso", current: 10, max: 10, temp: 0, color: "#f59e0b" });
+            persistBinder(); renderResources(sheet);
+            break;
+          case "del-res": {
+            const row = btn.closest("[data-res-id]");
+            if (row) {
+              const rid = row.getAttribute("data-res-id");
+              sheet.resources = sheet.resources.filter(function (x) { return x.id !== rid; });
+              persistBinder(); renderResources(sheet);
+            }
+            break;
+          }
+          case "res-step": {
+            const row = btn.closest("[data-res-id]");
+            if (row) {
+              const rid = row.getAttribute("data-res-id");
+              const r = sheet.resources.find(function (x) { return x.id === rid; });
+              const delta = Number(btn.getAttribute("data-delta")) || 0;
+              if (r) {
+                if (delta < 0 && r.temp > 0) {
+                  const rem = Math.abs(delta);
+                  if (r.temp >= rem) {
+                    r.temp -= rem;
+                  } else {
+                    const left = rem - r.temp;
+                    r.temp = 0;
+                    r.current = Math.max(0, (Number(r.current) || 0) - left);
+                  }
+                } else {
+                  r.current = Math.min(Math.max(1, Number(r.max) || 1), Math.max(0, (Number(r.current) || 0) + delta));
+                }
+                persistBinder(); renderResources(sheet);
+              }
+            }
+            break;
+          }
+
+          // Marcadores / Bolinhas
+          case "add-pip":
+            sheet.pips.push({ id: uid("pip"), name: "Nova Trilha", total: 4, used: 0 });
+            persistBinder(); renderPips(sheet);
+            break;
+          case "del-pip": {
+            const row = btn.closest("[data-pip-id]");
+            if (row) {
+              const pid = row.getAttribute("data-pip-id");
+              sheet.pips = sheet.pips.filter(function (x) { return x.id !== pid; });
+              persistBinder(); renderPips(sheet);
+            }
+            break;
+          }
+          case "reset-pip": {
+            const row = btn.closest("[data-pip-id]");
+            if (row) {
+              const pid = row.getAttribute("data-pip-id");
+              const p = sheet.pips.find(function (x) { return x.id === pid; });
+              if (p) { p.used = 0; persistBinder(); renderPips(sheet); }
+            }
+            break;
+          }
+          case "toggle-pip": {
+            const row = btn.closest("[data-pip-id]");
+            if (row) {
+              const pid = row.getAttribute("data-pip-id");
+              const p = sheet.pips.find(function (x) { return x.id === pid; });
+              const idx = Number(btn.getAttribute("data-idx"));
+              if (p) {
+                p.used = (idx + 1 === p.used) ? idx : idx + 1;
+                persistBinder(); renderPips(sheet);
+              }
+            }
+            break;
+          }
+
+          // Navegação por Abas
+          case "switch-tab": {
+            const tabId = btn.getAttribute("data-tab");
+            document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+            document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+            btn.classList.add("active");
+            activeTab = tabId;
+            const panel = document.getElementById(tabId);
+            if (panel) panel.classList.add("active");
+            break;
+          }
+
+          // Atributos
+          case "add-attr": {
+            const mode = sheet.globalCalcMode || "d20";
+            const defVal = mode === "d20" ? 10 : mode === "under" ? 50 : 2;
+            sheet.attributes.push({ id: uid("at"), name: "Atributo", value: defVal, calcMode: mode, manualMod: 0 });
+            persistBinder(); renderAttributes(sheet); renderSkills(sheet);
+            break;
+          }
+          case "del-attr": {
+            const card = btn.closest("[data-attr-id]");
+            if (card) {
+              const aid = card.getAttribute("data-attr-id");
+              sheet.attributes = sheet.attributes.filter(function (a) { return a.id !== aid; });
+              persistBinder(); renderAttributes(sheet); renderSkills(sheet);
+            }
+            break;
+          }
+          case "move-attr-up": {
+            const card = btn.closest("[data-attr-id]");
+            if (card) {
+              const aid = card.getAttribute("data-attr-id");
+              const idx = sheet.attributes.findIndex(function (a) { return a.id === aid; });
+              if (idx > 0) {
+                const tmp = sheet.attributes[idx - 1];
+                sheet.attributes[idx - 1] = sheet.attributes[idx];
+                sheet.attributes[idx] = tmp;
+                persistBinder(); renderAttributes(sheet); renderSkills(sheet);
+              }
+            }
+            break;
+          }
+          case "roll-attr": {
+            const card = btn.closest("[data-attr-id]");
+            if (card) {
+              const aid = card.getAttribute("data-attr-id");
+              const attr = sheet.attributes.find(function (a) { return a.id === aid; });
+              if (attr) {
+                const mod = computeAttributeModifier(attr);
+                const base = getEffectiveBaseDice(sheet);
+                if (attr.calcMode === "under") {
+                  performRoll({ label: "Teste de " + attr.name, formula: base, targetUnder: mod });
+                } else {
+                  performRoll({ label: "Teste de " + attr.name, formula: base + formatSigned(mod) });
+                }
+              }
+            }
+            break;
+          }
+
+          // Perícias
+          case "add-skill": {
+            const firstAttr = sheet.attributes[0] ? sheet.attributes[0].id : "";
+            sheet.skills.push({ id: uid("sk"), name: "Nova Perícia", attrId: firstAttr, mult: 1, flat: 0 });
+            persistBinder(); renderSkills(sheet);
+            break;
+          }
+          case "del-skill": {
+            const row = btn.closest("[data-skill-id]");
+            if (row) {
+              const skid = row.getAttribute("data-skill-id");
+              sheet.skills = sheet.skills.filter(function (x) { return x.id !== skid; });
+              persistBinder(); renderSkills(sheet);
+            }
+            break;
+          }
+          case "roll-skill": {
+            const row = btn.closest("[data-skill-id]");
+            if (row) {
+              const skid = row.getAttribute("data-skill-id");
+              const sk = sheet.skills.find(function (x) { return x.id === skid; });
+              if (sk) {
+                const calc = getSkillTotal(sheet, sk);
+                const base = getEffectiveBaseDice(sheet);
+                if (calc.isUnder) {
+                  performRoll({ label: "Perícia: " + sk.name, formula: base, targetUnder: calc.total });
+                } else {
+                  performRoll({ label: "Perícia: " + sk.name, formula: base + formatSigned(calc.total) });
+                }
+              }
+            }
+            break;
+          }
+
+          // Ações, Ataques & Poderes
+          case "open-action-modal":
+            openActionEditor(null);
+            break;
+          case "save-action": {
+            const editId = document.getElementById("act-edit-id").value;
+            const payload = {
+              id: editId || uid("ac"),
+              name: document.getElementById("act-name").value.trim() || "Ação Sem Nome",
+              tag: document.getElementById("act-tag").value.trim() || "Geral",
+              attrId: document.getElementById("act-attr").value,
+              hitBonus: Number(document.getElementById("act-hit-bonus").value) || 0,
+              useProf: document.getElementById("act-use-prof").value === "1",
+              damage: document.getElementById("act-damage").value.trim(),
+              cost: document.getElementById("act-cost").value.trim(),
+              desc: document.getElementById("act-desc").value.trim(),
+              equipped: true
+            };
+            if (editId) {
+              const idx = sheet.actions.findIndex(function (a) { return a.id === editId; });
+              if (idx >= 0) {
+                payload.equipped = sheet.actions[idx].equipped;
+                sheet.actions[idx] = payload;
+              }
+            } else {
+              sheet.actions.push(payload);
+            }
+            closeModal("modal-action-editor");
+            persistBinder(); renderActions(sheet);
+            break;
+          }
+          case "del-act": {
+            const card = btn.closest("[data-action-id]");
+            if (card) {
+              const acid = card.getAttribute("data-action-id");
+              sheet.actions = sheet.actions.filter(function (a) { return a.id !== acid; });
+              persistBinder(); renderActions(sheet);
+            }
+            break;
+          }
+          case "equip-act": {
+            const card = btn.closest("[data-action-id]");
+            if (card) {
+              const acid = card.getAttribute("data-action-id");
+              const act = sheet.actions.find(function (a) { return a.id === acid; });
+              if (act) { act.equipped = !act.equipped; persistBinder(); renderActions(sheet); }
+            }
+            break;
+          }
+          case "edit-act": {
+            const card = btn.closest("[data-action-id]");
+            if (card) {
+              const acid = card.getAttribute("data-action-id");
+              const act = sheet.actions.find(function (a) { return a.id === acid; });
+              if (act) openActionEditor(act);
+            }
+            break;
+          }
+          case "roll-act-hit": {
+            const card = btn.closest("[data-action-id]");
+            if (card) {
+              const acid = card.getAttribute("data-action-id");
+              const act = sheet.actions.find(function (a) { return a.id === acid; });
+              if (act) {
+                const attr = sheet.attributes.find(function (a) { return a.id === act.attrId; });
+                const attrMod = attr ? computeAttributeModifier(attr) : 0;
+                const prof = act.useProf ? (Number(sheet.profBonus) || 0) : 0;
+                const totalBonus = attrMod + prof + (Number(act.hitBonus) || 0);
+                const base = getEffectiveBaseDice(sheet);
+                if (attr && attr.calcMode === "under") {
+                  performRoll({ label: "Teste: " + act.name, formula: base, targetUnder: totalBonus });
+                } else {
+                  performRoll({ label: "Acerto: " + act.name, formula: base + formatSigned(totalBonus) });
+                }
+              }
+            }
+            break;
+          }
+          case "roll-act-dmg": {
+            const card = btn.closest("[data-action-id]");
+            if (card) {
+              const acid = card.getAttribute("data-action-id");
+              const act = sheet.actions.find(function (a) { return a.id === acid; });
+              if (act && act.damage) {
+                performRoll({ label: "Dano / Efeito: " + act.name, formula: act.damage });
+              }
+            }
+            break;
+          }
+
+          // Inventário & Moedas
+          case "add-currency":
+            sheet.currencies.push({ id: uid("cur"), name: "Nova Moeda", amount: 0 });
+            persistBinder(); renderInventory(sheet);
+            break;
+          case "del-cur": {
+            const box = btn.closest("[data-cur-id]");
+            if (box) {
+              const cid = box.getAttribute("data-cur-id");
+              sheet.currencies = sheet.currencies.filter(function (c) { return c.id !== cid; });
+              persistBinder(); renderInventory(sheet);
+            }
+            break;
+          }
+          case "add-item":
+            sheet.inventory.push({ id: uid("it"), name: "Novo Item", category: "Geral", qty: 1, weight: 1, equipped: false, desc: "" });
+            persistBinder(); renderInventory(sheet);
+            break;
+          case "del-item": {
+            const row = btn.closest("[data-item-id]");
+            if (row) {
+              const iid = row.getAttribute("data-item-id");
+              sheet.inventory = sheet.inventory.filter(function (it) { return it.id !== iid; });
+              persistBinder(); renderInventory(sheet);
+            }
+            break;
+          }
+          case "item-qty": {
+            const row = btn.closest("[data-item-id]");
+            if (row) {
+              const iid = row.getAttribute("data-item-id");
+              const it = sheet.inventory.find(function (x) { return x.id === iid; });
+              const delta = Number(btn.getAttribute("data-delta")) || 0;
+              if (it) {
+                it.qty = Math.max(0, (Number(it.qty) || 0) + delta);
+                persistBinder(); renderInventory(sheet);
+              }
+            }
+            break;
+          }
+
+          // Talentos & Diário
+          case "add-feature":
+            sheet.features.push({ id: uid("ft"), title: "Novo Talento / Regra", origin: "Geral", desc: "" });
+            persistBinder(); renderFeatures(sheet);
+            break;
+          case "del-feat": {
+            const card = btn.closest("[data-feat-id]");
+            if (card) {
+              const fid = card.getAttribute("data-feat-id");
+              sheet.features = sheet.features.filter(function (f) { return f.id !== fid; });
+              persistBinder(); renderFeatures(sheet);
+            }
+            break;
+          }
+          case "new-session-entry": {
+            const today = new Date().toLocaleDateString("pt-BR");
+            const prefix = sheet.notesJournal ? "\n\n" : "";
+            sheet.notesJournal = (sheet.notesJournal || "") + prefix + "=== SESSÃO (" + today + ") ===\n• ";
+            persistBinder();
+            const area = document.getElementById("journal-notes-area");
+            area.value = sheet.notesJournal;
+            area.focus();
+            break;
+          }
+          case "add-lore-block":
+            sheet.loreBlocks.push({ id: uid("lr"), title: "Novo Bloco de Lore", content: "" });
+            persistBinder(); renderNotes(sheet);
+            break;
+          case "del-lore": {
+            const card = btn.closest("[data-lore-id]");
+            if (card) {
+              const lid = card.getAttribute("data-lore-id");
+              sheet.loreBlocks = sheet.loreBlocks.filter(function (l) { return l.id !== lid; });
+              persistBinder(); renderNotes(sheet);
+            }
+            break;
+          }
+
+          // Bandeja de Dados
+          case "toggle-dice-tray": {
+            const body = document.getElementById("dice-tray-body");
+            if (body.classList.contains("collapsed")) openDiceTray();
+            else collapseDiceTray();
+            break;
+          }
+          case "quick-die": {
+            const sides = btn.getAttribute("data-die");
+            performRoll({ label: "Dado Rápido (1d" + sides + ")", formula: "1d" + sides });
+            break;
+          }
+          case "set-roll-mode": {
+            rollMode = btn.getAttribute("data-rmode") || "normal";
+            document.querySelectorAll(".mode-pill").forEach(function (p) { p.classList.remove("active"); });
+            btn.classList.add("active");
+            break;
+          }
+          case "roll-custom": {
+            const f = document.getElementById("custom-formula-input").value.trim() || "1d20";
+            performRoll({ label: "Fórmula (" + f + ")", formula: f });
+            break;
+          }
+          case "toggle-history": {
+            const list = document.getElementById("roll-history-list");
+            const chev = document.getElementById("history-chevron");
+            const open = list.style.display === "flex";
+            list.style.display = open ? "none" : "flex";
+            chev.textContent = open ? "▸" : "▾";
+            break;
+          }
+        }
+      });
+
+      // Delegação de eventos INPUT (digitação em tempo real)
+      function onField(e) {
+        const el = e.target;
+        const kind = el.getAttribute("data-input");
+        if (!kind) return;
+        const sheet = getActiveSheet();
+        if (!sheet) return;
+
+        switch (kind) {
+          case "char-name":
+            sheet.name = el.value;
+            renderSheetSelector();
+            persistBinder();
+            break;
+          case "char-subtitle":
+            sheet.subtitle = el.value;
+            persistBinder();
+            break;
+          case "char-system":
+            sheet.system = el.value;
+            renderSheetSelector();
+            persistBinder();
+            break;
+          case "base-dice-custom":
+            sheet.customBaseDice = el.value;
+            persistBinder();
+            renderSkills(sheet);
+            break;
+          case "meta-key": {
+            const box = el.closest("[data-meta-id]");
+            const m = box && sheet.metaFields.find(function (x) { return x.id === box.getAttribute("data-meta-id"); });
+            if (m) { m.key = el.value; persistBinder(); }
+            break;
+          }
+          case "meta-val": {
+            const box = el.closest("[data-meta-id]");
+            const m = box && sheet.metaFields.find(function (x) { return x.id === box.getAttribute("data-meta-id"); });
+            if (m) { m.value = el.value; persistBinder(); }
+            break;
+          }
+          case "stat-name": {
+            const box = el.closest("[data-stat-id]");
+            const st = box && sheet.statBoxes.find(function (x) { return x.id === box.getAttribute("data-stat-id"); });
+            if (st) { st.name = el.value; persistBinder(); }
+            break;
+          }
+          case "stat-val": {
+            const box = el.closest("[data-stat-id]");
+            const st = box && sheet.statBoxes.find(function (x) { return x.id === box.getAttribute("data-stat-id"); });
+            if (st) { st.value = el.value; persistBinder(); }
+            break;
+          }
+          case "stat-formula": {
+            const box = el.closest("[data-stat-id]");
+            const st = box && sheet.statBoxes.find(function (x) { return x.id === box.getAttribute("data-stat-id"); });
+            if (st) {
+              st.rollFormula = el.value;
+              persistBinder();
+              const hasBtn = Boolean(box.querySelector('[data-action="roll-stat"]'));
+              if (Boolean(st.rollFormula.trim()) !== hasBtn) renderStatBoxes(sheet);
+            }
+            break;
+          }
+          case "res-name": {
+            const row = el.closest("[data-res-id]");
+            const r = row && sheet.resources.find(function (x) { return x.id === row.getAttribute("data-res-id"); });
+            if (r) { r.name = el.value; persistBinder(); }
+            break;
+          }
+          case "res-color": {
+            const row = el.closest("[data-res-id]");
+            const r = row && sheet.resources.find(function (x) { return x.id === row.getAttribute("data-res-id"); });
+            if (r) { r.color = el.value; persistBinder(); renderResources(sheet); }
+            break;
+          }
+          case "res-cur": {
+            const row = el.closest("[data-res-id]");
+            const r = row && sheet.resources.find(function (x) { return x.id === row.getAttribute("data-res-id"); });
+            if (r) { r.current = Math.min(Math.max(1, Number(r.max) || 1), Math.max(0, Number(el.value) || 0)); persistBinder(); renderResources(sheet); }
+            break;
+          }
+          case "res-max": {
+            const row = el.closest("[data-res-id]");
+            const r = row && sheet.resources.find(function (x) { return x.id === row.getAttribute("data-res-id"); });
+            if (r) { r.max = Math.max(1, Number(el.value) || 1); r.current = Math.min(r.current, r.max); persistBinder(); renderResources(sheet); }
+            break;
+          }
+          case "res-temp": {
+            const row = el.closest("[data-res-id]");
+            const r = row && sheet.resources.find(function (x) { return x.id === row.getAttribute("data-res-id"); });
+            if (r) { r.temp = Math.max(0, Number(el.value) || 0); persistBinder(); }
+            break;
+          }
+          case "pip-name": {
+            const row = el.closest("[data-pip-id]");
+            const p = row && sheet.pips.find(function (x) { return x.id === row.getAttribute("data-pip-id"); });
+            if (p) { p.name = el.value; persistBinder(); }
+            break;
+          }
+          case "pip-total": {
+            const row = el.closest("[data-pip-id]");
+            const p = row && sheet.pips.find(function (x) { return x.id === row.getAttribute("data-pip-id"); });
+            if (p) {
+              p.total = Math.min(100, Math.max(1, Number(el.value) || 1));
+              p.used = Math.min(p.used, p.total);
+              persistBinder(); renderPips(sheet);
+            }
+            break;
+          }
+          case "attr-name": {
+            const card = el.closest("[data-attr-id]");
+            const a = card && sheet.attributes.find(function (x) { return x.id === card.getAttribute("data-attr-id"); });
+            if (a) { a.name = el.value; persistBinder(); renderSkills(sheet); }
+            break;
+          }
+          case "attr-val": {
+            const card = el.closest("[data-attr-id]");
+            const a = card && sheet.attributes.find(function (x) { return x.id === card.getAttribute("data-attr-id"); });
+            if (a) { a.value = Number(el.value) || 0; persistBinder(); renderAttributes(sheet); renderSkills(sheet); }
+            break;
+          }
+          case "attr-manual": {
+            const card = el.closest("[data-attr-id]");
+            const a = card && sheet.attributes.find(function (x) { return x.id === card.getAttribute("data-attr-id"); });
+            if (a) { a.manualMod = Number(el.value) || 0; persistBinder(); renderAttributes(sheet); renderSkills(sheet); }
+            break;
+          }
+          case "prof-bonus":
+            sheet.profBonus = Number(el.value) || 0;
+            persistBinder(); renderSkills(sheet); renderActions(sheet);
+            break;
+          case "skill-name": {
+            const row = el.closest("[data-skill-id]");
+            const sk = row && sheet.skills.find(function (x) { return x.id === row.getAttribute("data-skill-id"); });
+            if (sk) { sk.name = el.value; persistBinder(); }
+            break;
+          }
+          case "skill-mult": {
+            const row = el.closest("[data-skill-id]");
+            const sk = row && sheet.skills.find(function (x) { return x.id === row.getAttribute("data-skill-id"); });
+            if (sk) { sk.mult = Number(el.value) || 0; persistBinder(); renderSkills(sheet); }
+            break;
+          }
+          case "weight-mult":
+            sheet.weightMult = Math.max(0, Number(el.value) || 0);
+            persistBinder(); renderInventory(sheet);
+            break;
+          case "sec-label": {
+            const key = el.closest("[data-sec]").getAttribute("data-sec");
+            sheet.labels = sheet.labels || {};
+            sheet.labels[key] = el.value.trim() ? el.value : "";
+            persistBinder(); applySections(sheet);
+            break;
+          }
+          case "skill-flat": {
+            const row = el.closest("[data-skill-id]");
+            const sk = row && sheet.skills.find(function (x) { return x.id === row.getAttribute("data-skill-id"); });
+            if (sk) { sk.flat = Number(el.value) || 0; persistBinder(); renderSkills(sheet); }
+            break;
+          }
+          case "action-search":
+            renderActions(sheet);
+            break;
+          case "cur-name": {
+            const box = el.closest("[data-cur-id]");
+            const c = box && sheet.currencies.find(function (x) { return x.id === box.getAttribute("data-cur-id"); });
+            if (c) { c.name = el.value; persistBinder(); }
+            break;
+          }
+          case "cur-val": {
+            const box = el.closest("[data-cur-id]");
+            const c = box && sheet.currencies.find(function (x) { return x.id === box.getAttribute("data-cur-id"); });
+            if (c) { c.amount = Number(el.value) || 0; persistBinder(); }
+            break;
+          }
+          case "max-weight":
+            sheet.maxWeight = Number(el.value) || 0;
+            persistBinder(); renderInventory(sheet);
+            break;
+          case "item-name": {
+            const row = el.closest("[data-item-id]");
+            const it = row && sheet.inventory.find(function (x) { return x.id === row.getAttribute("data-item-id"); });
+            if (it) { it.name = el.value; persistBinder(); }
+            break;
+          }
+          case "item-desc": {
+            const row = el.closest("[data-item-id]");
+            const it = row && sheet.inventory.find(function (x) { return x.id === row.getAttribute("data-item-id"); });
+            if (it) { it.desc = el.value; persistBinder(); }
+            break;
+          }
+          case "item-cat": {
+            const row = el.closest("[data-item-id]");
+            const it = row && sheet.inventory.find(function (x) { return x.id === row.getAttribute("data-item-id"); });
+            if (it) { it.category = el.value; persistBinder(); }
+            break;
+          }
+          case "item-weight": {
+            const row = el.closest("[data-item-id]");
+            const it = row && sheet.inventory.find(function (x) { return x.id === row.getAttribute("data-item-id"); });
+            if (it) { it.weight = Number(el.value) || 0; persistBinder(); renderInventory(sheet); }
+            break;
+          }
+          case "feat-title": {
+            const card = el.closest("[data-feat-id]");
+            const ft = card && sheet.features.find(function (x) { return x.id === card.getAttribute("data-feat-id"); });
+            if (ft) { ft.title = el.value; persistBinder(); }
+            break;
+          }
+          case "feat-origin": {
+            const card = el.closest("[data-feat-id]");
+            const ft = card && sheet.features.find(function (x) { return x.id === card.getAttribute("data-feat-id"); });
+            if (ft) { ft.origin = el.value; persistBinder(); }
+            break;
+          }
+          case "feat-desc": {
+            const card = el.closest("[data-feat-id]");
+            const ft = card && sheet.features.find(function (x) { return x.id === card.getAttribute("data-feat-id"); });
+            if (ft) { ft.desc = el.value; persistBinder(); }
+            break;
+          }
+          case "notes-journal":
+            sheet.notesJournal = el.value;
+            persistBinder();
+            break;
+          case "lore-title": {
+            const card = el.closest("[data-lore-id]");
+            const lb = card && sheet.loreBlocks.find(function (x) { return x.id === card.getAttribute("data-lore-id"); });
+            if (lb) { lb.title = el.value; persistBinder(); }
+            break;
+          }
+          case "lore-content": {
+            const card = el.closest("[data-lore-id]");
+            const lb = card && sheet.loreBlocks.find(function (x) { return x.id === card.getAttribute("data-lore-id"); });
+            if (lb) { lb.content = el.value; persistBinder(); }
+            break;
+          }
+        }
+      }
+      document.addEventListener("input", function (e) { if (e.target.type !== "number") onField(e); });
+      document.addEventListener("change", function (e) { if (e.target.type === "number") onField(e); });
+
+      // Delegação de eventos CHANGE (selects e checkboxes)
+      document.addEventListener("change", function (e) {
+        const el = e.target;
+        const kind = el.getAttribute("data-change");
+        if (!kind) return;
+        const sheet = getActiveSheet();
+
+        switch (kind) {
+          case "switch-sheet":
+            binderState.activeSheetId = el.value;
+            persistBinder();
+            renderAll();
+            break;
+          case "change-theme":
+            applyTheme(el.value);
+            persistBinder();
+            break;
+          case "base-dice-select":
+            if (!sheet) return;
+            sheet.baseDice = el.value;
+            persistBinder();
+            renderHeader(sheet);
+            renderSkills(sheet);
+            break;
+          case "global-calc-mode":
+            if (!sheet) return;
+            {
+              const mode = el.value;
+              el.value = sheet.globalCalcMode || "d20";
+              askConfirmation("Mudar o cálculo", "Aplicar a todos os atributos desta ficha? Os números não são convertidos.", function () {
+                sheet.globalCalcMode = mode;
+                sheet.attributes.forEach(function (a) { a.calcMode = mode; });
+                persistBinder();
+                renderAttributes(sheet);
+                renderSkills(sheet);
+                renderActions(sheet);
+              });
+            }
+            break;
+          case "attr-mode": {
+            const card = el.closest("[data-attr-id]");
+            const a = card && sheet.attributes.find(function (x) { return x.id === card.getAttribute("data-attr-id"); });
+            if (a) { a.calcMode = el.value; persistBinder(); renderAttributes(sheet); renderSkills(sheet); }
+            break;
+          }
+          case "skill-attr": {
+            const row = el.closest("[data-skill-id]");
+            const sk = row && sheet.skills.find(function (x) { return x.id === row.getAttribute("data-skill-id"); });
+            if (sk) { sk.attrId = el.value; persistBinder(); renderSkills(sheet); }
+            break;
+          }
+          case "sec-shown": {
+            const key = el.closest("[data-sec]").getAttribute("data-sec");
+            sheet.hidden = (sheet.hidden || []).filter(function (k) { return k !== key; });
+            if (!el.checked) sheet.hidden.push(key);
+            persistBinder(); applySections(sheet);
+            break;
+          }
+          case "action-tag-filter":
+            if (sheet) renderActions(sheet);
+            break;
+          case "toggle-encumbrance":
+            if (!sheet) return;
+            sheet.encumbranceEnabled = el.checked;
+            persistBinder();
+            renderInventory(sheet);
+            break;
+          case "weight-attr":
+            if (!sheet) return;
+            sheet.weightAttrId = el.value;
+            persistBinder();
+            renderInventory(sheet);
+            break;
+          case "item-equip": {
+            const row = el.closest("[data-item-id]");
+            const it = row && sheet.inventory.find(function (x) { return x.id === row.getAttribute("data-item-id"); });
+            if (it) { it.equipped = el.checked; persistBinder(); }
+            break;
+          }
+        }
+      });
+
+      // Importação de arquivo JSON
+      document.getElementById("import-json-file").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            importSheets(JSON.parse(reader.result));
+          } catch (err) {
+            showToast("❌ Arquivo JSON inválido.");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Enter na fórmula customizada da bandeja de dados
+      document.getElementById("custom-formula-input").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const f = e.target.value.trim() || "1d20";
+          performRoll({ label: "Fórmula (" + f + ")", formula: f });
+        }
+      });
+
+      // Inicialização segura
+      window.addEventListener("DOMContentLoaded", function () {
+        if (window.innerWidth <= 768) {
+          collapseDiceTray();
+        }
+        initBinder();
+      });
+    })();
+  </script>
+</body>
+</html>
